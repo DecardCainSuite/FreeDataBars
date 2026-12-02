@@ -10,7 +10,11 @@
 
 ## Gallery (title — description)
 
-(to make from in-game screenshots)
+1. `images/fdb_1.png` — **Free Data Bars** — One thin bar with what you keep checking, at the bottom or top of the screen, or anywhere.
+2. `images/fdb_2.png` — **Hover for details** — Every block has a tooltip; most open the matching window on click.
+3. `images/fdb_3.png` — **Your bar, your way** — Pick the blocks, the place, the width, the height, the font size and the background.
+
+The slides have dashed frames waiting for screenshots: see `curseforge/shots/README.md`, then run `python3 curseforge/build_gallery.py` from the repo root.
 
 ---
 

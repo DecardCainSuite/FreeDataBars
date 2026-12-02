@@ -1,0 +1,11 @@
+{ "addon": "FreeDataBars", "name": "Free Data Bars", "prefix": "fdb", "slides": [
+  { "text": "One thin bar with what you keep checking, at the bottom or top of the screen, or anywhere.",
+    "bullets": ["Gold, durability, bags, ammo, XP or reputation", "Guild and friends online, location, FPS, latency, clock", "Other addons' **LibDataBroker** plugins"],
+    "shots": [ { "id": "hero", "what": "The whole bar at the bottom of the screen (crop a wide strip)", "tag": "11 blocks" } ] },
+  { "title": "Hover for details", "text": "Every block has a tooltip; most open the matching window on click.",
+    "bullets": ["Gold: every character and gold per hour", "Guild: who is online and where", "Durability: every slot"],
+    "shots": [ { "id": "gold", "what": "The gold tooltip with several characters", "tag": "Gold per hour" },
+               { "id": "guild", "what": "The guild tooltip with online members" } ] },
+  { "title": "Your bar, your way", "text": "Pick the blocks, the place, the width, the height, the font size and the background.",
+    "bullets": ["`/fdb unlock` to drag it anywhere", "Plugins from other addons at the end"],
+    "shots": [ { "id": "options", "what": "The Free Data Bars options page" } ] } ] }
