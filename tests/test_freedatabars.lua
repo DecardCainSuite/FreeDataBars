@@ -1,0 +1,46 @@
+local ns = NS
+local pass, fail = 0, 0
+local function eq(n, g, w) if g == w then pass = pass + 1 else fail = fail + 1; io.write("FAIL " .. n .. "\n   got:  " .. tostring(g) .. "\n   want: " .. tostring(w) .. "\n") end end
+local function strip(s) return (tostring(s):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+MONEY = 1234567
+GetInventoryItemDurability = function(s) if s == 1 then return 30, 100 elseif s == 5 then return 80, 100 end end
+C_Container = { GetContainerNumSlots = function(b) return b == 0 and 16 or 10 end, GetContainerNumFreeSlots = function() return 1 end }
+GetInventoryItemID = function(_, s) if s == 0 then return 2512 end end
+GetInventoryItemCount = function() return 450 end
+UnitClass = function() return "Hunter", "HUNTER" end
+UnitLevel = function() return 30 end
+MAX_PLAYER_LEVEL = 60
+GetXPExhaustion = function() return 300 end
+IsInGuild = function() return true end
+GetNumGuildMembers = function() return 40, 7 end
+C_FriendList = { GetNumOnlineFriends = function() return 2 end }
+GetMinimapZoneText = function() return "Elwynn Forest" end
+C_Map = { GetBestMapForUnit = function() return 1 end, GetPlayerMapPosition = function() return { GetXY = function() return 0.452, 0.61 end } end }
+GetFramerate = function() return 59.7 end
+GetNetStats = function() return 0, 0, 45, 60 end
+
+FIRE("ADDON_LOADED", "FreeDataBars"); FIRE("PLAYER_LOGIN")
+eq("no init error", #(FreeDataBarsDB.errors or {}), 0)
+for _, e in ipairs(FreeDataBarsDB.errors or {}) do io.write("  init error: " .. e.where .. ": " .. e.msg .. "\n") end
+eq("money short", strip(ns.Money(1234567, true)), "123g")
+eq("money thousands", strip(ns.Money(12345678901, true)), "1 234 567g")
+eq("money long", strip(ns.Money(1234567)), "123g 45s")
+eq("xp", strip(ns.XPText(450, 1000, 300)), "XP 45.0%  +30% rested")
+eq("coords", ns.Coords(0.452, 0.61), "45.2, 61.0")
+eq("coords instance", ns.Coords(0, 0), nil)
+local c = ns.Centres(1000, 4)
+eq("centres", c[1] .. "," .. c[4], "125,875")
+local B = ns.BLOCKS
+eq("gold block", strip(B.gold.text()), "123g")
+eq("durability block", strip(B.durability.text()), "30% dur")
+eq("bags block", strip(B.bags.text()), "5/56 bags")
+eq("ammo block", strip(B.ammo.text()), "450 ammo")
+eq("xp block", strip(B.xp.text()), "XP 10.0%  +30% rested")
+eq("guild block", strip(B.guild.text()), "7 guild")
+eq("location block", strip(B.location.text()), "Elwynn Forest  45.2, 61.0")
+eq("fps", strip(B.fps.text()), "60 fps")
+eq("latency", strip(B.latency.text()), "60 ms")
+ns.RefreshBar()
+eq("no runtime error", #(FreeDataBarsDB.errors or {}), 0)
+for _, e in ipairs(FreeDataBarsDB.errors or {}) do io.write("  error: " .. e.where .. ": " .. e.msg .. "\n") end
+io.write(string.format("%d passed, %d failed\n", pass, fail))

@@ -1,0 +1,24 @@
+## Interface: 16001
+## Title: Free Data Bars
+## Notes: A thin bar with what you check all the time: gold (and gold per hour), durability, bag space, ammo, XP or reputation, guild and friends online, location, FPS, latency, clock, and any LibDataBroker plugin. /fdb
+## Category: Data Broker
+## Author: DecardCain
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\FreeDataBars\Media\icon
+## OptionalDeps: FreeHub, FreeChat, FreeGuild, LibSharedMedia-3.0, SharedMediaAdditionalFonts
+## SavedVariables: FreeDataBarsDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+Libs\LibFreeProfiles-1.0\LibFreeProfiles-1.0.lua
+Libs\LibFreeMedia-1.0\LibFreeMedia-1.0.lua
+Libs\LibFreeUI-1.0\LibFreeUI-1.0.lua
+
+Defaults.lua
+Core.lua
+Blocks.lua
+Bar.lua
+Options.lua
+Minimap.lua
