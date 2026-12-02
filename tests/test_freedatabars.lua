@@ -48,3 +48,19 @@ pass, fail = 0, 0
 eq("repair sum", ns.RepairTotal({ 100, 250 }), 350)
 eq("repair none", ns.RepairTotal({}), nil)
 io.write(string.format("0.2: %d passed, %d failed\n", pass, fail))
+
+-- 0.4: game bars and the Menu block
+pass, fail = 0, 0
+local o = ns.MergeOrder({ "gold", "clock" }, { "menu", "gold", "clock", "fps" })
+eq("menu first", table.concat(o, ","), "menu,gold,clock,fps")
+local p2 = ns.Prepare({ order = { "gold", "durability", "bags", "ammo", "xp", "guild", "friends", "location", "fps", "latency", "clock" } })
+eq("old order gets menu once", #p2.order, 12)
+eq("old order menu first", p2.order[1], "menu")
+eq("hide xp default", p2.hideXPBar, true)
+MainStatusTrackingBarContainer = CreateFrame("Frame")
+MainStatusTrackingBarContainer.SetAlpha = function(self, a) self._alpha = a end
+MicroMenuContainer = CreateFrame("Frame")
+ns.ApplyNatives()
+eq("xp hidden", MainStatusTrackingBarContainer._alpha, 0)
+eq("menu block", ns.BLOCKS.menu.label, "Menu")
+io.write(string.format("0.4: %d passed, %d failed\n", pass, fail))

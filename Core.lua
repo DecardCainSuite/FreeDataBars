@@ -49,11 +49,21 @@ ns.Copy = Copy
 local function Fill(p, defaults)
     for k, v in pairs(defaults) do
         if p[k] == nil then p[k] = Copy(v)
-        elseif type(v) == "table" and type(p[k]) == "table" then Fill(p[k], v) end
+        elseif type(v) == "table" and type(p[k]) == "table" and #v == 0 then Fill(p[k], v) end   -- lists stay as they are
     end
+end
+-- pure: a block the profile's order does not know yet goes in at its default place (0.4: "menu" first)
+function ns.MergeOrder(order, defaults)
+    local have = {}
+    for _, k in ipairs(order) do have[k] = true end
+    for i, k in ipairs(defaults) do
+        if not have[k] then table.insert(order, math.min(i, #order + 1), k); have[k] = true end
+    end
+    return order
 end
 local function Prepare(p)
     Fill(p, ns.DEFAULTS)
+    if type(p.order) == "table" then ns.MergeOrder(p.order, ns.DEFAULTS.order) end
     return p
 end
 ns.Prepare = Prepare

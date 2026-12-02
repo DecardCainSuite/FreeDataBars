@@ -20,6 +20,7 @@ Libs\LibFreeUI-1.0\LibFreeUI-1.0.lua
 Defaults.lua
 Core.lua
 Blocks.lua
+Natives.lua
 Bar.lua
 Options.lua
 Minimap.lua

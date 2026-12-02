@@ -1,3 +1,9 @@
+## Free Data Bars 0.3.0
+
+- **The game's own bars hidden**: XP and reputation bars, micro menu and bag bar (each can be shown again: "Game bars" tab). Free Data Bars already shows the same information.
+- **Menu** block: opens the character, spellbook, talents, quests, guild, group finder and game menu windows (what the micro menu did).
+- A block added in a new version now goes into existing profiles at its place (lists are no longer merged item by item).
+
 ## Free Data Bars 0.2.0
 
 - **Repair cost** in the durability tooltip (equipped items, when the game gives the price).

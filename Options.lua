@@ -6,7 +6,7 @@ local MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 
 local kit = UI:New({ name = "FreeDataBarsOptions", title = "Free Data Bars", sub = "Data bar", addon = ADDON,
                      icon = MEDIA .. "icon", circle = MEDIA .. "circle", shadow = MEDIA .. "shadow", w = 860, h = 640 })
-kit.o.tabs = { { "main", "Bar" }, { "ldb", "Plugins" }, { "profiles", "Profiles" } }
+kit.o.tabs = { { "main", "Bar" }, { "game", "Game bars" }, { "ldb", "Plugins" }, { "profiles", "Profiles" } }
 
 local function P() return ns.P() end
 local function Get(k) return function() return P()[k] end end
@@ -41,6 +41,13 @@ local function Build()
 
     -- LibDataBroker plugins
     local l = pages.ldb
+    local gp = pages.game
+    kit:Caption(gp, "The game's own bars", LX, 0)
+    kit:SwitchRow(gp, "Hide the XP and reputation bars", LX, kit:Y(1), COLW, Get("hideXPBar"), Set("hideXPBar"))
+    kit:SwitchRow(gp, "Hide the micro menu", LX, kit:Y(2), COLW, Get("hideMicro"), Set("hideMicro"))
+    kit:SwitchRow(gp, "Hide the bag bar", LX, kit:Y(3), COLW, Get("hideBagsBar"), Set("hideBagsBar"))
+    kit:Hint(gp, "Free Data Bars shows the same things: XP and reputation, the bags, and a \"Menu\" block that opens the character, spellbook, talents, quests, guild, group finder and game menu windows.", RX, kit:Y(1) + 4, COLW)
+
     kit:Caption(l, "LibDataBroker plugins", LX, 0)
     kit:Hint(l, "Other addons can show their data here (their LibDataBroker objects). Tick the ones you want at the end of the bar.", LX, kit:Y(1) + 8, kit.W - 2 * LX)
     local rows = {}

@@ -4,8 +4,8 @@ local ADDON, ns = ...
 
 ns.DEFAULTS = {
     -- blocks, in this order; each can be switched off
-    order = { "gold", "durability", "bags", "ammo", "xp", "guild", "friends", "location", "fps", "latency", "clock" },
-    blocks = { gold = true, durability = true, bags = true, ammo = true, xp = true, guild = true, friends = true,
+    order = { "menu", "gold", "durability", "bags", "ammo", "xp", "guild", "friends", "location", "fps", "latency", "clock" },
+    blocks = { menu = true, gold = true, durability = true, bags = true, ammo = true, xp = true, guild = true, friends = true,
                location = true, fps = true, latency = true, clock = true },
     ldb = {},                  -- LibDataBroker plugins shown at the end: { [name] = true }
 
@@ -18,4 +18,9 @@ ns.DEFAULTS = {
     bgAlpha = 0.85,
     clock24 = true,
     coords = true,             -- coordinates after the zone name
+
+    -- 0.4: the game's own bars that Free Data Bars replaces (hidden: alpha 0, no mouse)
+    hideXPBar = true,          -- XP and reputation bars at the bottom of the screen
+    hideMicro = true,          -- micro menu (the "Menu" block opens the same windows)
+    hideBagsBar = true,        -- bag bar (the "Bags" block opens the bags)
 }
