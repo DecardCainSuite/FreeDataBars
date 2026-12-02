@@ -1,3 +1,7 @@
+## Free Data Bars 0.2.0
+
+- **Repair cost** in the durability tooltip (equipped items, when the game gives the price).
+
 ## Free Data Bars 0.1.0
 
 First version.

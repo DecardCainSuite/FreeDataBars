@@ -44,3 +44,7 @@ ns.RefreshBar()
 eq("no runtime error", #(FreeDataBarsDB.errors or {}), 0)
 for _, e in ipairs(FreeDataBarsDB.errors or {}) do io.write("  error: " .. e.where .. ": " .. e.msg .. "\n") end
 io.write(string.format("%d passed, %d failed\n", pass, fail))
+pass, fail = 0, 0
+eq("repair sum", ns.RepairTotal({ 100, 250 }), 350)
+eq("repair none", ns.RepairTotal({}), nil)
+io.write(string.format("0.2: %d passed, %d failed\n", pass, fail))

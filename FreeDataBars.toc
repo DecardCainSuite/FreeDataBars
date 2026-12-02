@@ -3,7 +3,7 @@
 ## Notes: A thin bar with what you check all the time: gold (and gold per hour), durability, bag space, ammo, XP or reputation, guild and friends online, location, FPS, latency, clock, and any LibDataBroker plugin. /fdb
 ## Category: Data Broker
 ## Author: DecardCain
-## Version: 0.1.0
+## Version: 0.2.0
 ## IconTexture: Interface\AddOns\FreeDataBars\Media\icon
 ## OptionalDeps: FreeHub, FreeChat, FreeGuild, LibSharedMedia-3.0, SharedMediaAdditionalFonts
 ## SavedVariables: FreeDataBarsDB

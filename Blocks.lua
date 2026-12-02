@@ -82,6 +82,19 @@ local function Durability()
     end
     return low, list
 end
+-- repair cost of one slot, read from the item's tooltip data (nil when the client does not give it)
+local function SlotRepair(slot)
+    if not (C_TooltipInfo and C_TooltipInfo.GetInventoryItem) then return nil end
+    local ok, data = pcall(C_TooltipInfo.GetInventoryItem, "player", slot)
+    local c = ok and data and data.repairCost
+    if c and not Secret(c) and type(c) == "number" then return c end
+end
+-- pure: total of the known costs; nil when none is known
+function ns.RepairTotal(costs)
+    local total, known = 0, false
+    for _, c in pairs(costs) do if type(c) == "number" then total = total + c; known = true end end
+    return known and total or nil
+end
 B.durability = {
     label = "Durability",
     events = { "UPDATE_INVENTORY_DURABILITY", "PLAYER_EQUIPMENT_CHANGED" },
@@ -89,7 +102,13 @@ B.durability = {
     tooltip = function(tt)
         tt:AddLine("Durability", 1, 0.54, 0.24)
         local _, list = Durability()
-        for _, e in ipairs(list) do tt:AddDoubleLine(SLOT_NAMES[e[1]] or e[1], ns.PctColour(e[2]) .. math.floor(e[2]) .. "%|r", 0.8, 0.8, 0.8) end
+        local costs = {}
+        for _, e in ipairs(list) do
+            tt:AddDoubleLine(SLOT_NAMES[e[1]] or e[1], ns.PctColour(e[2]) .. math.floor(e[2]) .. "%|r", 0.8, 0.8, 0.8)
+            if e[2] < 100 then costs[#costs + 1] = SlotRepair(e[1]) end
+        end
+        local total = ns.RepairTotal(costs)
+        if total and total > 0 then tt:AddLine(" "); tt:AddDoubleLine("Repair cost", ns.Money(total), 0.8, 0.8, 0.8) end
         tt:AddLine(" "); tt:AddLine("Click: character", 0.5, 0.52, 0.56)
     end,
     click = function() if ToggleCharacter then pcall(ToggleCharacter, "PaperDollFrame") end end,
