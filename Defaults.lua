@@ -23,4 +23,8 @@ ns.DEFAULTS = {
     hideXPBar = true,          -- XP and reputation bars at the bottom of the screen
     hideMicro = true,          -- micro menu (the "Menu" block opens the same windows)
     hideBagsBar = true,        -- bag bar (the "Bags" block opens the bags)
+    -- 0.3: a thin XP bar of our own (reputation at the maximum level)
+    xpBar = true,
+    xpPos = { point = "TOP", x = 0, y = -4 },
+    xpWidth = 580, xpHeight = 16,
 }

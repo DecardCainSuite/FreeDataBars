@@ -46,6 +46,12 @@ local function Build()
     kit:SwitchRow(gp, "Hide the XP and reputation bars", LX, kit:Y(1), COLW, Get("hideXPBar"), Set("hideXPBar"))
     kit:SwitchRow(gp, "Hide the micro menu", LX, kit:Y(2), COLW, Get("hideMicro"), Set("hideMicro"))
     kit:SwitchRow(gp, "Hide the bag bar", LX, kit:Y(3), COLW, Get("hideBagsBar"), Set("hideBagsBar"))
+    kit:Caption(gp, "XP bar", LX, kit:Y(4) - 6)
+    kit:SwitchRow(gp, "Thin XP bar (reputation at the top level)", LX, kit:Y(5), COLW, Get("xpBar"), Set("xpBar"))
+    kit:SliderRow(gp, "Width", LX, kit:Y(6), COLW, Get("xpWidth"), function(v) P().xpWidth = math.floor(v); ns.Changed() end,
+        { lo = 200, hi = 1000, step = 10, min = 100, max = 3000 })
+    kit:SliderRow(gp, "Height", LX, kit:Y(7), COLW, Get("xpHeight"), function(v) P().xpHeight = math.floor(v); ns.Changed() end,
+        { lo = 6, hi = 30, step = 1, min = 2, max = 60 })
     kit:Hint(gp, "Free Data Bars shows the same things: XP and reputation, the bags, and a \"Menu\" block that opens the character, spellbook, talents, quests, guild, group finder and game menu windows.", RX, kit:Y(1) + 4, COLW)
 
     kit:Caption(l, "LibDataBroker plugins", LX, 0)

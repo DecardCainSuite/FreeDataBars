@@ -64,3 +64,19 @@ ns.ApplyNatives()
 eq("xp hidden", MainStatusTrackingBarContainer._alpha, 0)
 eq("menu block", ns.BLOCKS.menu.label, "Menu")
 io.write(string.format("0.4: %d passed, %d failed\n", pass, fail))
+
+-- 0.3: XP bar and the Free UI layout
+pass, fail = 0, 0
+eq("xp mode", (ns.XPState(10, 60, 50, 100, 20, nil)), "xp")
+eq("rep at max", (ns.XPState(60, 60, 0, 0, 0, { value = 5, size = 10 })), "rep")
+eq("nothing", ns.XPState(60, 60, 0, 0, 0, nil), nil)
+local LFL = LibStub("LibFreeLayout-1.0")
+local done = LFL:ApplyLayout({ ["DB:dt"] = { point = "BOTTOM", x = 0, y = 1, w = 359, h = 20, rect = { 0, -709, 359, 20 } },
+                               ["DB:xp"] = { point = "TOP", x = 0, y = -4, w = 580, h = 16 } })
+eq("applier ran", done[1], "FreeDataBars")
+eq("dt free", ns.P().place .. ns.P().pos.y, "FREE-709")
+eq("xp pos", ns.P().xpPos.point .. ns.P().xpPos.y, "TOP-4")
+local nOn = 0; for _, v in pairs(ns.P().blocks) do if v then nOn = nOn + 1 end end
+eq("blocks fit", nOn, 7)
+eq("menu first", ns.P().order[1], "menu")
+io.write(string.format("0.3b: %d passed, %d failed\n", pass, fail))
