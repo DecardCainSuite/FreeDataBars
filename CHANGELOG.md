@@ -1,5 +1,6 @@
 ## Free Data Bars 0.3.0
 
+- Profiles: a character whose realm the game never gives (seen on this server) keeps its own profile; the Free UI layout could land on a profile shared by such characters.
 - **Thin XP bar** of its own at the top of the screen (rested part, reputation at the top level), width and height in the "Game bars" tab.
 - Free UI can put the data bar and the XP bar in their places in one go.
 - **The game's own bars hidden**: XP and reputation bars, micro menu and bag bar (each can be shown again: "Game bars" tab). Free Data Bars already shows the same information.
