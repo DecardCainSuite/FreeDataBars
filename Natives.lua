@@ -15,13 +15,14 @@ ns.NATIVES = {
 local hooked = setmetatable({}, { __mode = "k" })
 local hiddenNow = setmetatable({}, { __mode = "k" })
 
-local function Mouse(f, on)
-    if f.EnableMouse and not (f.IsForbidden and f:IsForbidden()) then pcall(f.EnableMouse, f, on) end
-    -- the buttons inside (micro buttons, bag slots, the bars' own mouse frames)
-    if f.GetChildren then
-        for _, c in ipairs({ f:GetChildren() }) do
-            if c.EnableMouse and not (c.IsProtected and c:IsProtected()) then pcall(c.EnableMouse, c, on) end
-        end
+-- mouse on / off for a frame and everything inside it (bag slots sit a few levels down; a protected part is left alone)
+local function Mouse(f, on, depth)
+    depth = depth or 0
+    if f.EnableMouse and not (f.IsForbidden and f:IsForbidden()) and not (depth > 0 and f.IsProtected and f:IsProtected()) then
+        pcall(f.EnableMouse, f, on)
+    end
+    if depth < 4 and f.GetChildren then
+        for _, c in ipairs({ f:GetChildren() }) do Mouse(c, on, depth + 1) end
     end
 end
 
@@ -42,15 +43,15 @@ local function Show(f)
     if not InCombatLockdown() then Mouse(f, true) end
 end
 
-function ns.ApplyNatives()
+function ns.ApplyNatives(keepMicro)
     local p = ns.P()
     for key, names in pairs(ns.NATIVES) do
-        for _, n in ipairs(names) do
+        if not (keepMicro and key == "hideMicro") then for _, n in ipairs(names) do
             local f = _G[n]
             if type(f) == "table" and f.SetAlpha then
                 if p[key] ~= false then Hide(f) else Show(f) end
             end
-        end
+        end end
     end
 end
 
@@ -97,21 +98,26 @@ watcher:SetScript("OnUpdate", function(_, el)
     if not f then watcher:Hide() return end
     local over = (f.IsMouseOver and f:IsMouseOver()) or (peekOwner and peekOwner.IsMouseOver and peekOwner:IsMouseOver())
     peekAway = over and 0 or (peekAway + el)
-    if peekAway > 1.5 then EndPeek() end
+    if peekAway > 3 then EndPeek() end
 end)
 local function PeekMenu(owner)
     if peekFrame then EndPeek() return end
     local f = MicroFrame()
     if not f then return end
     if InCombatLockdown() then ns.Print("the menu opens after this fight.") return end
-    hiddenNow[f] = nil
-    f:SetAlpha(1)
-    Mouse(f, true)
+    -- every hidden part of the micro menu (its container and the menu inside: only the container was shown before,
+    -- so nothing appeared - 03/12), just above the bar. The bag bar may follow it: it stays hidden, mouse off.
+    for _, n in ipairs(ns.NATIVES.hideMicro) do
+        local m = _G[n]
+        if type(m) == "table" and m.SetAlpha then hiddenNow[m] = nil; m:SetAlpha(1); Mouse(m, true) end
+    end
+    local top = ns.P().place == "TOP"
     pcall(function()
         f:ClearAllPoints()
-        f:SetPoint(ns.P().place == "TOP" and "TOP" or "BOTTOM", owner, ns.P().place == "TOP" and "BOTTOM" or "TOP", 0, ns.P().place == "TOP" and -4 or 4)
-        if f.SetFrameStrata then f:SetFrameStrata("DIALOG") end
+        f:SetPoint(top and "TOP" or "BOTTOM", owner, top and "BOTTOM" or "TOP", 0, top and -4 or 4)
+        f:SetFrameStrata("DIALOG")
     end)
+    ns.ApplyNatives(true)      -- the bag bar: hidden again, mouse off, wherever it went
     peekFrame, peekOwner, peekAway = f, owner, 0
     watcher:Show()
 end

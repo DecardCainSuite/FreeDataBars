@@ -97,6 +97,7 @@ local function SetSecure(b, d)
 end
 ns.SecurePending = function() return secPending end
 
+local layoutPending = false
 local function Refresh()
     if not bar then return end
     local P = ns.P()
@@ -105,6 +106,17 @@ local function Refresh()
         local ok, t = pcall(d.text)
         if ok and t and t ~= "" then shown[#shown + 1] = { def = d, text = t } end
     end
+    -- During a fight the blocks (parents of secure buttons) cannot be moved, sized, shown or hidden: only their
+    -- texts change, and the layout is redone after the fight. ("Interface action failed because of an AddOn", 03/12)
+    if InCombatLockdown() then
+        local same = true
+        for i, s in ipairs(shown) do if not buttons[i] or buttons[i].def ~= s.def or not buttons[i]:IsShown() then same = false end end
+        for i = #shown + 1, #buttons do if buttons[i]:IsShown() then same = false end end
+        if same then for i, s in ipairs(shown) do buttons[i].text:SetText(s.text) end end
+        layoutPending = true
+        return
+    end
+    layoutPending = false
     local w = bar:GetWidth()
     local xs = ns.Centres(w, #shown)
     for i, s in ipairs(shown) do
@@ -123,7 +135,11 @@ local function Refresh()
 end
 ns.RefreshBar = Refresh
 
+local placePending = false
 local function Place()
+    -- the bar holds secure buttons (Bar.lua, Button): it cannot be moved or sized during a fight
+    if InCombatLockdown() then placePending = true; return end
+    placePending = false
     local P = ns.P()
     bar:ClearAllPoints()
     local w = tonumber(P.width) or 0
@@ -193,7 +209,10 @@ ns.Module("bar", function()
             if not seen[e] then seen[e] = true; ns.On(e, function() dirty = true end) end
         end
     end
-    ns.On("PLAYER_REGEN_ENABLED", function() if secPending then dirty = true end end)
+    ns.On("PLAYER_REGEN_ENABLED", function()
+        if placePending then Place() end
+        if secPending or layoutPending then dirty = true end
+    end)
     local acc, fast = 0, 0
     bar:SetScript("OnUpdate", function(_, el)
         acc, fast = acc + el, fast + el
