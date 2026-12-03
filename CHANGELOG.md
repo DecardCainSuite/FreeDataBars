@@ -1,5 +1,6 @@
 ## Free Data Bars 0.3.0
 
+- **Options window**: a side list (blocks, place and size, plugins, game bars, XP bar, profiles), one column, every control aligned.
 - **Menu**: a click shows the game's own micro menu above the bar (it hides again when the mouse leaves). The list of 0.3 opened the game's windows from addon code: the character window then failed on secret values, and the Adventure Guide entry did nothing.
 - Durability and Friends open the game's windows through the game's own buttons (no more "execution tainted by FreeDataBars" errors).
 - Profiles: a character whose realm the game never gives (seen on this server) keeps its own profile; the Free UI layout could land on a profile shared by such characters.
