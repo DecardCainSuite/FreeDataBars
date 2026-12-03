@@ -111,7 +111,9 @@ B.durability = {
         if total and total > 0 then tt:AddLine(" "); tt:AddDoubleLine("Repair cost", ns.Money(total), 0.8, 0.8, 0.8) end
         tt:AddLine(" "); tt:AddLine("Click: character", 0.5, 0.52, 0.56)
     end,
-    click = function() if ToggleCharacter then pcall(ToggleCharacter, "PaperDollFrame") end end,
+    secureClick = { "CharacterMicroButton" },     -- the game's button, through a secure macro (see Bar.lua)
+    click = function() end,
+    -- click = function() if ToggleCharacter then pcall(ToggleCharacter, "PaperDollFrame") end end,   -- ran the character window tainted
 }
 
 local function BagSpace()
@@ -248,7 +250,8 @@ B.friends = {
         end
         tt:AddLine(" "); tt:AddLine("Click: friends", 0.5, 0.52, 0.56)
     end,
-    click = function() if ToggleFriendsFrame then pcall(ToggleFriendsFrame, 1) end end,
+    secureClick = { "FriendsMicroButton", "SocialsMicroButton", "QuickJoinToastButton" },
+    click = function() if ToggleFriendsFrame then pcall(ToggleFriendsFrame, 1) end end,   -- only when none of them exists
 }
 
 local function PlayerXY()

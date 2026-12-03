@@ -60,9 +60,42 @@ local function Button(i)
         if unlocked then return end
         if self.def and self.def.click then ns.Safe("click " .. (self.def.label or "?"), self.def.click, button, self) end
     end)
+    -- A block that opens one of the game's windows (character...) clicks the game's own micro button through a
+    -- secure macro: opened from addon code, the window's code ran tainted and failed on secret values (03/12).
+    local sec = CreateFrame("Button", nil, b, "SecureActionButtonTemplate")
+    sec:SetAllPoints(b)
+    sec:RegisterForClicks("AnyUp", "AnyDown")
+    sec:SetAttribute("type", "macro")
+    sec:SetScript("OnEnter", function() local f = b:GetScript("OnEnter"); if f then f(b) end end)
+    sec:SetScript("OnLeave", function() local f = b:GetScript("OnLeave"); if f then f(b) end end)
+    sec:Hide()
+    b.sec = sec
     buttons[i] = b
     return b
 end
+
+-- the game's button a block clicks, if this client has one of them
+local function SecureTarget(d)
+    if not (d and d.secureClick) then return nil end
+    for _, name in ipairs(d.secureClick) do
+        local f = _G[name]
+        if type(f) == "table" and f.Click then return name end
+    end
+end
+local secPending = false
+local function SetSecure(b, d)
+    if InCombatLockdown() then secPending = true; return end
+    local target = not unlocked and SecureTarget(d) or nil
+    if b.secTarget == target then return end
+    b.secTarget = target
+    if target then
+        b.sec:SetAttribute("macrotext", "/click " .. target)
+        b.sec:Show()
+    else
+        b.sec:Hide()
+    end
+end
+ns.SecurePending = function() return secPending end
 
 local function Refresh()
     if not bar then return end
@@ -83,8 +116,10 @@ local function Refresh()
         b:SetSize(tw, bar:GetHeight())
         b:ClearAllPoints(); b:SetPoint("CENTER", bar, "LEFT", xs[i], 0)
         b:Show()
+        SetSecure(b, s.def)
     end
-    for i = #shown + 1, #buttons do buttons[i]:Hide(); buttons[i].def = nil end
+    for i = #shown + 1, #buttons do buttons[i]:Hide(); buttons[i].def = nil; SetSecure(buttons[i], nil) end
+    if not InCombatLockdown() then secPending = false end
 end
 ns.RefreshBar = Refresh
 
@@ -127,6 +162,7 @@ function ns.ToggleUnlock()
         Place()
     end
     bar.mover:SetShown(unlocked)
+    Refresh()
     ns.Print(unlocked and "drag the bar, then /fdb unlock again to lock it." or "bar locked.")
 end
 
@@ -157,6 +193,7 @@ ns.Module("bar", function()
             if not seen[e] then seen[e] = true; ns.On(e, function() dirty = true end) end
         end
     end
+    ns.On("PLAYER_REGEN_ENABLED", function() if secPending then dirty = true end end)
     local acc, fast = 0, 0
     bar:SetScript("OnUpdate", function(_, el)
         acc, fast = acc + el, fast + el

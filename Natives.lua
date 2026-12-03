@@ -73,17 +73,50 @@ function ns.MenuItems()
     end
     return out
 end
-local function OpenMenu(owner)
-    local items = ns.MenuItems()
-    if MenuUtil and MenuUtil.CreateContextMenu then
-        MenuUtil.CreateContextMenu(owner, function(_, root)
-            root:CreateTitle("Menu")
-            for _, it in ipairs(items) do root:CreateButton(it.label, function() pcall(it.button.Click, it.button) end) end
-        end)
-    elseif items[#items] then
-        pcall(items[#items].button.Click, items[#items].button)   -- no menu API: the game menu
+-- The "Menu" block shows the game's own micro menu above the bar for a moment, and the player clicks its real
+-- buttons. (0.4 opened a list whose entries called the buttons' Click from our code: the windows they open then ran
+-- tainted and failed on secret values, and some buttons had nothing to call - 03/12.)
+--[[ local function OpenMenu(owner) ... MenuUtil list calling it.button.Click ... end ]]
+local peekFrame, peekOwner, peekAway = nil, nil, 0
+local watcher = CreateFrame("Frame")
+watcher:Hide()
+local function MicroFrame()
+    for _, n in ipairs(ns.NATIVES.hideMicro) do
+        local f = _G[n]
+        if type(f) == "table" and f.SetAlpha then return f end
     end
 end
+local function EndPeek()
+    watcher:Hide()
+    local f = peekFrame
+    peekFrame, peekOwner = nil, nil
+    if f then ns.ApplyNatives() end        -- hidden again (if the setting hides it)
+end
+watcher:SetScript("OnUpdate", function(_, el)
+    local f = peekFrame
+    if not f then watcher:Hide() return end
+    local over = (f.IsMouseOver and f:IsMouseOver()) or (peekOwner and peekOwner.IsMouseOver and peekOwner:IsMouseOver())
+    peekAway = over and 0 or (peekAway + el)
+    if peekAway > 1.5 then EndPeek() end
+end)
+local function PeekMenu(owner)
+    if peekFrame then EndPeek() return end
+    local f = MicroFrame()
+    if not f then return end
+    if InCombatLockdown() then ns.Print("the menu opens after this fight.") return end
+    hiddenNow[f] = nil
+    f:SetAlpha(1)
+    Mouse(f, true)
+    pcall(function()
+        f:ClearAllPoints()
+        f:SetPoint(ns.P().place == "TOP" and "TOP" or "BOTTOM", owner, ns.P().place == "TOP" and "BOTTOM" or "TOP", 0, ns.P().place == "TOP" and -4 or 4)
+        if f.SetFrameStrata then f:SetFrameStrata("DIALOG") end
+    end)
+    peekFrame, peekOwner, peekAway = f, owner, 0
+    watcher:Show()
+end
+ns.PeekMenu = PeekMenu
+ns.On("PLAYER_REGEN_DISABLED", function() if peekFrame then EndPeek() end end)
 
 ns.BLOCKS.menu = {
     label = "Menu",
@@ -91,9 +124,9 @@ ns.BLOCKS.menu = {
     tooltip = function(tt)
         tt:AddLine("Menu", 1, 0.54, 0.24)
         tt:AddLine("Character, spellbook, talents, quests, guild, group finder, game menu...", 0.8, 0.8, 0.8, true)
-        tt:AddLine(" "); tt:AddLine("Click: open the list", 0.5, 0.52, 0.56)
+        tt:AddLine(" "); tt:AddLine("Click: show the game's menu buttons", 0.5, 0.52, 0.56)
     end,
-    click = function(_, frame) OpenMenu(frame) end,
+    click = function(_, frame) PeekMenu(frame) end,
 }
 
 ns.Module("natives", function()
