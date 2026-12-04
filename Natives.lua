@@ -119,7 +119,10 @@ local function PeekMenu(owner)
     local top = ns.P().place == "TOP"
     pcall(function()
         f:ClearAllPoints()
-        f:SetPoint(top and "TOP" or "BOTTOM", owner, top and "BOTTOM" or "TOP", 0, top and -4 or 4)
+        local pl = ns.P().place
+        if pl == "LEFT" then f:SetPoint("LEFT", owner, "RIGHT", 4, 0)
+        elseif pl == "RIGHT" then f:SetPoint("RIGHT", owner, "LEFT", -4, 0)
+        else f:SetPoint(top and "TOP" or "BOTTOM", owner, top and "BOTTOM" or "TOP", 0, top and -4 or 4) end
         f:SetFrameStrata("DIALOG")
         if f.Raise then f:Raise() end
     end)

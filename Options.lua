@@ -21,10 +21,70 @@ local function Int(k) return function(v) P()[k] = math.floor(v); ns.Changed() en
 local function Build()
     local pages = kit:Build()
     local c = kit:Column(pages.blocks)
-    c:Section("Blocks")
-    for _, key in ipairs(ns.DEFAULTS.order) do
-        local b = ns.BLOCKS[key]
-        c:Switch(b.label, function() return P().blocks[key] end, function(v) P().blocks[key] = v; ns.Changed(); kit:Refresh() end)
+    -- 0.3.1: one row per block, in the bar's order: on / off, its name, move up / down, what a click opens
+    c:Section("Blocks, in the bar's order")
+    c:Hint("Left to right (top to bottom on a side bar). The arrows move a block; the list on the right is what a click on it opens.", true)
+    local UP, DOWN = "Interface\\ChatFrame\\UI-ChatIcon-ScrollUp-Up", "Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up"
+    local function Order()
+        local p = P()
+        -- every known block once, in the saved order, new ones at the end
+        local out, seen = {}, {}
+        for _, k in ipairs(p.order or {}) do if ns.BLOCKS[k] and not seen[k] then seen[k] = true; out[#out + 1] = k end end
+        for _, k in ipairs(ns.DEFAULTS.order) do if ns.BLOCKS[k] and not seen[k] then seen[k] = true; out[#out + 1] = k end end
+        p.order = out
+        return out
+    end
+    local function Move(i, d)
+        local o = Order()
+        local j = i + d
+        if j < 1 or j > #o then return end
+        o[i], o[j] = o[j], o[i]
+        ns.Changed(); kit:Refresh()
+    end
+    local function ArrowButton(parent, tex, onClick)
+        local b = CreateFrame("Button", nil, parent); b:SetSize(22, 22)
+        b:SetNormalTexture(tex); b:SetHighlightTexture(tex)
+        local ht = b.GetHighlightTexture and b:GetHighlightTexture(); if ht then ht:SetAlpha(0.4) end
+        b:SetScript("OnClick", onClick)
+        return b
+    end
+    local actionItems = function()
+        local out = {}
+        for _, a in ipairs(ns.ACTIONS) do out[#out + 1] = { key = a.key, label = a.label } end
+        return out
+    end
+    local nRows = #ns.DEFAULTS.order
+    for i = 1, nRows do
+        c:Custom(32, function(parent, x, y, w)
+            local function key() return Order()[i] end
+            local sw = kit:Switch(parent, function() local k = key(); return k and P().blocks[k] end,
+                function(v) local k = key(); if k then P().blocks[k] = v; ns.Changed(); kit:Refresh() end end)
+            sw:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y - 7)
+            local icon = parent:CreateTexture(nil, "ARTWORK"); icon:SetSize(18, 18); icon:SetPoint("LEFT", sw, "RIGHT", 10, 0)
+            icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            local name = kit:Text(parent, 13, UI.C.text); name:SetPoint("LEFT", icon, "RIGHT", 8, 0); name:SetWidth(150); name:SetJustifyH("LEFT")
+            local up = ArrowButton(parent, UP, function() Move(i, -1) end); up:SetPoint("LEFT", name, "RIGHT", 4, 0)
+            local down = ArrowButton(parent, DOWN, function() Move(i, 1) end); down:SetPoint("LEFT", up, "RIGHT", 0, 0)
+            kit.noFlow = true
+            local dd = kit:Dropdown(parent, nil, 0, 0, 210, actionItems,
+                function() local k = key(); return (k and P().actions and P().actions[k]) or "DEFAULT" end,
+                function(v)
+                    local k = key(); if not k then return end
+                    P().actions = P().actions or {}
+                    P().actions[k] = (v ~= "DEFAULT") and v or nil
+                    ns.Changed(); kit:Refresh()
+                end, 0)
+            kit.noFlow = nil
+            dd:ClearAllPoints(); dd:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -(c.R or 18), y - 3)
+            kit:OnRefresh(function()
+                local k = key(); local d = k and ns.BLOCKS[k]
+                if ns.DecorateBlocks then ns.DecorateBlocks() end
+                name:SetText(d and d.label or "")
+                icon:SetTexture(d and d.icon or nil)
+                up:SetEnabled(i > 1); up:SetAlpha(i > 1 and 1 or 0.25)
+                down:SetEnabled(i < #Order()); down:SetAlpha(i < #Order() and 1 or 0.25)
+            end)
+        end, true)
     end
     c:Section("Details")
     c:Switch("Coordinates after the zone", Get("coords"), Set("coords"))
@@ -33,11 +93,21 @@ local function Build()
 
     c = kit:Column(pages.place)
     c:Section("Place")
-    c:Choice("Place", { { "BOTTOM", "Bottom" }, { "TOP", "Top" }, { "FREE", "Free" } }, Get("place"), Set("place"))
+    c:Dropdown("Place", function()
+        return { { key = "BOTTOM", label = "Bottom edge" }, { key = "TOP", label = "Top edge" }, { key = "LEFT", label = "Left edge (icons)" },
+                 { key = "RIGHT", label = "Right edge (icons)" }, { key = "FREE", label = "Free (unlock to move)" } }
+    end, Get("place"), Set("place"))
     c:ButtonRow("Free place", { { "Unlock to move", function() ns.ToggleUnlock() end, false, 150 } })
+    c:Dropdown("Blocks show", function()
+        return { { key = "TEXT", label = "Text" }, { key = "ICONTEXT", label = "Icon and text" }, { key = "ICON", label = "Icon and short value" } }
+    end, Get("display"), Set("display"))
+    c:Hint("On the left or right edge the bar is a column of icons, each with its short value; hover for the details.", true)
+    c:Section("Side bar")
+    c:Slider("Side bar width", Get("sideWidth"), Int("sideWidth"), { lo = 28, hi = 80, step = 1, min = 20, max = 160 })
+    c:Slider("Block height", Get("sideCell"), Int("sideCell"), { lo = 28, hi = 70, step = 1, min = 20, max = 120 })
     c:Section("Size")
-    c:Slider("Width", Get("width"), Int("width"), { lo = 0, hi = 2400, step = 20, min = 0, max = 6000 })
-    c:Hint("0 = the whole screen.")
+    c:Slider("Length", Get("width"), Int("width"), { lo = 0, hi = 2400, step = 20, min = 0, max = 6000 })
+    c:Hint("0 = the whole edge of the screen.")
     c:Slider("Height", Get("height"), Int("height"), { lo = 14, hi = 40, step = 1, min = 10, max = 60 })
     c:Slider("Font size", Get("fontSize"), Int("fontSize"), { lo = 8, hi = 20, step = 1, min = 6, max = 30 })
     c:Slider("Background opacity", Get("bgAlpha"), function(v) P().bgAlpha = v; ns.Changed() end, { lo = 0, hi = 1, step = 0.05, min = 0, max = 1 })

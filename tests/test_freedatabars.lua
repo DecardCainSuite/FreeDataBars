@@ -109,3 +109,46 @@ do
     eq("old profile gets xpText", ns.Prepare({}).xpText, "FULL")
     io.write(string.format("0.3.1 xp: %d passed, %d failed\n", pass, fail))
 end
+
+-- 0.3.1: order, actions, side bar, display modes
+do
+    local pass, fail = 0, 0
+    local function eq(n, g, w) if g == w then pass = pass + 1 else fail = fail + 1; io.write("FAIL " .. n .. "\n   got:  " .. tostring(g) .. "\n   want: " .. tostring(w) .. "\n") end end
+    local ns = NS
+    ns.DecorateBlocks()
+    local B = ns.BLOCKS
+    eq("icon gold", B.gold.icon, "Interface\\Icons\\INV_Misc_Coin_01")
+    eq("short bags", B.bags.short(), "5")
+    eq("short fps", B.fps.short(), "60")
+    eq("short xp", B.xp.short(), "10%")
+    eq("short gold", B.gold.short(), "123g")
+    eq("shortof", ns.ShortOf("|cffeeeff332|r|cff9a9fb0/62 bags|r"), "32/62")
+    -- actions
+    CharacterMicroButton = CreateFrame("Button", "CharacterMicroButton"); CharacterMicroButton.Click = function() end
+    eq("default secure", ns.SecureMacro(B.durability), "/click CharacterMicroButton")
+    local p = ns.P()
+    p.actions = { durability = "NONE", gold = "CHARACTER", clock = "RELOAD" }
+    eq("none: no macro", ns.SecureMacro(B.durability), nil)
+    eq("chosen secure", ns.SecureMacro(B.gold), "/click CharacterMicroButton")
+    eq("reload macro", ns.SecureMacro(B.clock), "/reload")
+    local hit = false
+    FreeBagsAPI = { Toggle = function() hit = true; return true end }
+    p.actions.fps = "BAGS"
+    ns.RunClick(B.fps, "LeftButton", nil)
+    eq("fn action", hit, true)
+    hit = false
+    ns.RunClick(B.durability, "LeftButton", nil)
+    eq("none does nothing", hit, false)
+    -- side bar and display modes render without error
+    for _, pl in ipairs({ "LEFT", "RIGHT", "TOP", "BOTTOM" }) do
+        p.place = pl
+        for _, m in ipairs({ "TEXT", "ICONTEXT", "ICON" }) do p.display = m; ns.Changed(); ns.RefreshBar() end
+    end
+    eq("vertical", (function() p.place = "LEFT"; return ns.Vertical() end)(), true)
+    p.place = "BOTTOM"; p.display = "TEXT"; p.actions = {}; ns.Changed()
+    -- options page with the rows
+    ns.Toggle()
+    eq("no error", #(FreeDataBarsDB.errors or {}), 0)
+    for _, e in ipairs(FreeDataBarsDB.errors or {}) do io.write("  error: " .. e.where .. ": " .. e.msg .. "\n") end
+    io.write(string.format("0.3.1 bar: %d passed, %d failed\n", pass, fail))
+end

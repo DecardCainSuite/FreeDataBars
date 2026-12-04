@@ -22,7 +22,7 @@ The slides have dashed frames waiting for screenshots: see `curseforge/shots/REA
 
 # Free Data Bars
 
-One thin bar, at the bottom or the top of the screen (or anywhere you drag it), with what you keep checking.
+One thin bar, at the bottom or the top of the screen, as a column of icons on the left or right edge, or anywhere you drag it, with what you keep checking.
 
 ## Blocks
 
@@ -32,7 +32,12 @@ One thin bar, at the bottom or the top of the screen (or anywhere you drag it), 
 - **XP** with your rested bonus, or your watched reputation at max level.
 - **Guild online** (who and where on hover) and **friends online**.
 - **Location** with coordinates, **FPS**, **latency**, **clock** (realm time on hover).
-- Each block can be turned off; clicks open the matching window (bags, character, guild, friends, map, stopwatch).
+- **Your order, your clicks**: turn blocks on or off, move them up and down, and choose what a click on each one opens (bags, character, spellbook, talents, quests, map, guild, friends, group finder, game menu, reload...).
+- Text, icon and text, or icon and short value.
+
+## XP bar
+
+A thin XP bar of its own: percent, values, XP to level, rested XP, **XP per hour and time to level**, or your own text; purple, blue while rested, or red to green.
 
 ## Plugins
 

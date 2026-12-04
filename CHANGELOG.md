@@ -1,5 +1,9 @@
 ## Free Data Bars 0.3.1
 
+- **Blocks page**: one row per block in the bar's order, with its icon, on / off, arrows to move it, and **what a click on it opens** (its usual window, nothing, bags, character, spellbook, talents, quest log, map, guild, Free Guild, friends, group finder, collections, achievements, shop, game menu, the game's menu buttons, stopwatch, Free Hub, reload).
+- **Bar on the left or right edge**: a column of icons, each with its short value (free bag slots, gold, durability, FPS...); width and block height can be set.
+- Top / bottom bar: blocks can show text, icon and text, or icon and short value.
+- Tooltips say what your own click does.
 - **XP bar text presets**: percent, values, to the next level, rested, XP per hour and time to level, everything, or your own text with {tokens} (Game › XP bar).
 - **XP per hour** on the bar and in its tooltip (XP of the session, level-ups included); right-click the bar to count again.
 - XP bar colour: purple, blue while you have rested XP, or red to green with your progress.

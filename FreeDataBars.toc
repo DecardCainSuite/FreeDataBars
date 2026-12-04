@@ -3,7 +3,7 @@
 ## Notes: A thin bar with what you check all the time: gold (and gold per hour), durability, bag space, ammo, XP or reputation, guild and friends online, location, FPS, latency, clock, and any LibDataBroker plugin. /fdb
 ## Category: Data Broker
 ## Author: DecardCain
-## Version: 0.3.0
+## Version: 0.3.1
 ## X-Curse-Project-ID: 1847094
 ## IconTexture: Interface\AddOns\FreeDataBars\Media\icon
 ## OptionalDeps: FreeHub, FreeChat, FreeGuild, LibSharedMedia-3.0, SharedMediaAdditionalFonts
@@ -22,6 +22,7 @@ Defaults.lua
 Core.lua
 Blocks.lua
 Natives.lua
+Actions.lua
 XPBar.lua
 Bar.lua
 Options.lua

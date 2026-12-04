@@ -34,6 +34,8 @@ frameMT._methods = {
     GetName = function(self) return self._name end,
     GetFrameLevel = function() return 1 end,
     GetFrameStrata = function() return "MEDIUM" end,
+    GetThumbTexture = function(self) self._thumb = self._thumb or setmetatable({}, frameMT); return self._thumb end,
+    GetHighlightTexture = function(self) self._hl = self._hl or setmetatable({}, frameMT); return self._hl end,
 }
 ALLFRAMES = {}
 function CreateFrame(kind, name, parent)

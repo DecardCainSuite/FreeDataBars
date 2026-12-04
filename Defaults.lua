@@ -10,7 +10,11 @@ ns.DEFAULTS = {
     ldb = {},                  -- LibDataBroker plugins shown at the end: { [name] = true }
 
     -- the bar
-    place = "BOTTOM",          -- BOTTOM | TOP | FREE (dragged with the Unlock button)
+    place = "BOTTOM",          -- BOTTOM | TOP | LEFT | RIGHT (0.3.1: a column of icons) | FREE (dragged with the Unlock button)
+    display = "TEXT",          -- 0.3.1, top / bottom / free bar: TEXT | ICONTEXT (icon + text) | ICON (icon + short value)
+    sideWidth = 44,            -- 0.3.1, left / right bar: its width
+    sideCell = 44,             -- 0.3.1, left / right bar: height of each block
+    actions = {},              -- 0.3.1: what a click on each block opens ({ [block] = action key }, see Actions.lua)
     pos = { x = 0, y = 0 },    -- FREE: centre offset from the screen's centre
     width = 0,                 -- 0 = the whole screen width
     height = 22,

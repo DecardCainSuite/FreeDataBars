@@ -2,6 +2,8 @@
 -- Placed at the bottom or top edge of the screen (full width or a set width), or anywhere (/fdb unlock, then drag).
 -- One shared timer refreshes every block each second (the location block twice a second); the game's events refresh
 -- the blocks they concern on the next frame. Our own frames only; nothing of the game's is moved or hidden.
+-- 0.3.1: also on the left or right edge of the screen (a column of icons with their short value), the horizontal
+-- bar can show text, icon + text or icon + short value, and each block's click is the player's choice (Actions.lua).
 
 local ADDON, ns = ...
 local UI = LibStub("LibFreeUI-1.0")
@@ -21,7 +23,11 @@ function ns.Centres(width, n)
     return out
 end
 
+local function Vertical() local pl = ns.P().place; return pl == "LEFT" or pl == "RIGHT" end
+ns.Vertical = Vertical
+
 local function Defs()
+    if ns.DecorateBlocks then ns.DecorateBlocks() end
     local P = ns.P()
     local defs = {}
     for _, key in ipairs(P.order or {}) do
@@ -41,14 +47,26 @@ local function Button(i)
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b.hl = b:CreateTexture(nil, "BACKGROUND"); b.hl:SetAllPoints(); b.hl:SetColorTexture(1, 1, 1, 0.06); b.hl:Hide()
     b.text = b:CreateFontString(nil, "OVERLAY"); b.text:SetPoint("CENTER")
+    b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92); b.icon:Hide()
     b:SetScript("OnEnter", function(self)
         self.hl:Show()
         local d = self.def
         if not d then return end
         if d.onEnter then pcall(d.onEnter, self) return end
         if d.tooltip then
-            GameTooltip:SetOwner(self, ns.P().place == "TOP" and "ANCHOR_BOTTOM" or "ANCHOR_TOP")
+            local pl = ns.P().place
+            GameTooltip:SetOwner(self, (pl == "TOP" and "ANCHOR_BOTTOM") or (pl == "LEFT" and "ANCHOR_RIGHT") or (pl == "RIGHT" and "ANCHOR_LEFT") or "ANCHOR_TOP")
             ns.Safe("tooltip " .. (d.label or "?"), d.tooltip, GameTooltip)
+            local a = ns.ActionOf and ns.ActionOf(d)
+            if a then GameTooltip:AddLine("Your click: " .. a.label, 1, 0.54, 0.24) end
+            GameTooltip:Show()
+        elseif d.label then
+            local pl = ns.P().place
+            GameTooltip:SetOwner(self, (pl == "TOP" and "ANCHOR_BOTTOM") or (pl == "LEFT" and "ANCHOR_RIGHT") or (pl == "RIGHT" and "ANCHOR_LEFT") or "ANCHOR_TOP")
+            GameTooltip:AddLine(d.label, 1, 0.54, 0.24)
+            local ok, t = pcall(d.text); if ok and t then GameTooltip:AddLine(t, 0.8, 0.8, 0.8) end
+            local a = ns.ActionOf and ns.ActionOf(d)
+            if a then GameTooltip:AddLine("Your click: " .. a.label, 1, 0.54, 0.24) end
             GameTooltip:Show()
         end
     end)
@@ -58,7 +76,8 @@ local function Button(i)
     end)
     b:SetScript("OnClick", function(self, button)
         if unlocked then return end
-        if self.def and self.def.click then ns.Safe("click " .. (self.def.label or "?"), self.def.click, button, self) end
+        -- if self.def and self.def.click then ns.Safe("click " .. (self.def.label or "?"), self.def.click, button, self) end   -- 0.3.0
+        if self.def then ns.Safe("click " .. (self.def.label or "?"), ns.RunClick, self.def, button, self) end
     end)
     -- A block that opens one of the game's windows (character...) clicks the game's own micro button through a
     -- secure macro: opened from addon code, the window's code ran tainted and failed on secret values (03/12).
@@ -85,11 +104,12 @@ end
 local secPending = false
 local function SetSecure(b, d)
     if InCombatLockdown() then secPending = true; return end
-    local target = not unlocked and SecureTarget(d) or nil
+    -- local target = not unlocked and SecureTarget(d) or nil   -- 0.3.0: the block's own game button only
+    local target = not unlocked and ns.SecureMacro(d) or nil   -- 0.3.1: or the one the player chose, or /reload
     if b.secTarget == target then return end
     b.secTarget = target
     if target then
-        b.sec:SetAttribute("macrotext", "/click " .. target)
+        b.sec:SetAttribute("macrotext", target)
         b.sec:Show()
     else
         b.sec:Hide()
@@ -112,21 +132,57 @@ local function Refresh()
         local same = true
         for i, s in ipairs(shown) do if not buttons[i] or buttons[i].def ~= s.def or not buttons[i]:IsShown() then same = false end end
         for i = #shown + 1, #buttons do if buttons[i]:IsShown() then same = false end end
-        if same then for i, s in ipairs(shown) do buttons[i].text:SetText(s.text) end end
+        if same then
+            local m = Vertical() and "SIDE" or (P.display or "TEXT")
+            for i, s in ipairs(shown) do
+                if m == "SIDE" or m == "ICON" then
+                    local ok, t = pcall(s.def.short or function() return "" end)
+                    buttons[i].text:SetText(ok and t or "")
+                else buttons[i].text:SetText(s.text) end
+            end
+        end
         layoutPending = true
         return
     end
     layoutPending = false
     local w = bar:GetWidth()
+    local vertical = Vertical()
+    local mode = vertical and "SIDE" or (P.display or "TEXT")
     local xs = ns.Centres(w, #shown)
+    local cell = tonumber(P.sideCell) or 44
+    local h = bar:GetHeight()
     for i, s in ipairs(shown) do
         local b = Button(i)
         b.def = s.def
-        UI.SetFont(b.text, tonumber(P.fontSize) or 12)
-        b.text:SetText(s.text)
-        local tw = math.min(b.text:GetStringWidth() + 16, w / math.max(1, #shown))
-        b:SetSize(tw, bar:GetHeight())
-        b:ClearAllPoints(); b:SetPoint("CENTER", bar, "LEFT", xs[i], 0)
+        b.text:ClearAllPoints(); b.icon:ClearAllPoints()
+        local short = (mode == "SIDE" or mode == "ICON") and (s.def.short and select(2, pcall(s.def.short)) or "") or nil
+        if type(short) ~= "string" then short = "" end
+        if mode == "SIDE" then
+            UI.SetFont(b.text, math.max(8, (tonumber(P.fontSize) or 12) - 2))
+            b.text:SetText(short)
+            local isz = math.max(14, math.min(w - 10, cell - (short ~= "" and 18 or 8)))
+            b.icon:SetTexture(s.def.icon); b.icon:SetSize(isz, isz); b.icon:Show()
+            b.icon:SetPoint("TOP", b, "TOP", 0, short ~= "" and -3 or -(cell - isz) / 2)
+            b.text:SetPoint("BOTTOM", b, "BOTTOM", 0, 3)
+            b:SetSize(w, cell)
+            b:ClearAllPoints(); b:SetPoint("CENTER", bar, "CENTER", 0, (#shown * cell) / 2 - (i - 0.5) * cell)
+        else
+            UI.SetFont(b.text, tonumber(P.fontSize) or 12)
+            local isz = h - 6
+            local withIcon = mode ~= "TEXT"
+            b.icon:SetShown(withIcon)
+            if withIcon then b.icon:SetTexture(s.def.icon); b.icon:SetSize(isz, isz) end
+            b.text:SetText(mode == "ICON" and short or s.text)
+            local textW = (b.text:GetText() or "") ~= "" and b.text:GetStringWidth() or 0
+            local tw = (withIcon and (isz + (textW > 0 and 4 or 0)) or 0) + textW + 16
+            tw = math.min(tw, w / math.max(1, #shown))
+            if withIcon then
+                b.icon:SetPoint("LEFT", b, "CENTER", -(tw - 16) / 2, 0)
+                b.text:SetPoint("LEFT", b.icon, "RIGHT", 4, 0)
+            else b.text:SetPoint("CENTER") end
+            b:SetSize(tw, h)
+            b:ClearAllPoints(); b:SetPoint("CENTER", bar, "LEFT", xs[i], 0)
+        end
         b:Show()
         SetSecure(b, s.def)
     end
@@ -144,7 +200,13 @@ local function Place()
     bar:ClearAllPoints()
     local w = tonumber(P.width) or 0
     bar:SetHeight(tonumber(P.height) or 22)
-    if P.place == "FREE" then
+    if Vertical() then
+        -- a column against the left or right edge; "width" is then its length (0 = the whole edge)
+        local edge = P.place
+        bar:SetWidth(tonumber(P.sideWidth) or 44)
+        if w > 0 then bar:SetHeight(w); bar:SetPoint(edge, UIParent, edge, 0, 0)
+        else bar:SetPoint("TOP" .. edge, UIParent, "TOP" .. edge, 0, 0); bar:SetPoint("BOTTOM" .. edge, UIParent, "BOTTOM" .. edge, 0, 0) end
+    elseif P.place == "FREE" then
         bar:SetWidth(w > 0 and w or 800)
         bar:SetPoint("CENTER", UIParent, "CENTER", P.pos.x or 0, P.pos.y or 0)
     else
@@ -154,9 +216,11 @@ local function Place()
     end
     bar.bg:SetColorTexture(C.bg[1], C.bg[2], C.bg[3], tonumber(P.bgAlpha) or 0.85)
     bar.line:ClearAllPoints()
-    if P.place == "TOP" then bar.line:SetPoint("BOTTOMLEFT"); bar.line:SetPoint("BOTTOMRIGHT")
-    else bar.line:SetPoint("TOPLEFT"); bar.line:SetPoint("TOPRIGHT") end
-    for _, b in ipairs(buttons) do b:SetHeight(bar:GetHeight()) end
+    if P.place == "LEFT" then bar.line:SetWidth(1); bar.line:SetPoint("TOPRIGHT"); bar.line:SetPoint("BOTTOMRIGHT")
+    elseif P.place == "RIGHT" then bar.line:SetWidth(1); bar.line:SetPoint("TOPLEFT"); bar.line:SetPoint("BOTTOMLEFT")
+    elseif P.place == "TOP" then bar.line:SetHeight(1); bar.line:SetPoint("BOTTOMLEFT"); bar.line:SetPoint("BOTTOMRIGHT")
+    else bar.line:SetHeight(1); bar.line:SetPoint("TOPLEFT"); bar.line:SetPoint("TOPRIGHT") end
+    if not Vertical() then for _, b in ipairs(buttons) do b:SetHeight(bar:GetHeight()) end end
 end
 
 local function Rebuild()
