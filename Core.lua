@@ -136,8 +136,9 @@ SlashCmdList.FREEDATABARS = function(msg)
         if #e == 0 then ns.Print("no error recorded.") return end
         for _, x in ipairs(e) do ns.Print(string.format("%s x%d %s: %s", x.time or "", x.count or 1, x.where, x.msg)) end
     elseif msg == "unlock" then if ns.ToggleUnlock then ns.ToggleUnlock() end
+    elseif msg == "menu" then if ns.MenuReport then ns.MenuReport() end
     elseif msg == "help" or msg == "?" then
-        ns.Print("/fdb = options · /fdb unlock (move the bar) · /fdb errors")
+        ns.Print("/fdb = options · /fdb unlock (move the bar) · /fdb errors · /fdb menu (micro menu report)")
     elseif ns.Toggle then ns.Toggle() end
 end
 function FreeDataBars_Toggle() if ns.Toggle then ns.Toggle() end end

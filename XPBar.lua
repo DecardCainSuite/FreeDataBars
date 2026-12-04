@@ -1,6 +1,8 @@
 -- Free Data Bars - a thin XP bar (0.3): experience with the rested part; at the maximum level, the watched
 -- reputation. It replaces the game's own XP bar (hidden by Natives.lua). Placed in its profile (xpPos), and by the
 -- Free UI layout (key DB:xp). Hover: numbers in a tooltip.
+-- 0.3.1: what the text says is a preset (percent, values, to level, rested, XP per hour, time to level, all of it)
+-- or the player's own template with {tokens}; the colour can follow the rested state or the progress.
 
 local ADDON, ns = ...
 local UI = LibStub("LibFreeUI-1.0")
@@ -37,6 +39,90 @@ function ns.XPState(level, maxLevel, xp, xpMax, rested, rep)
     return nil
 end
 
+-- ------------------------------------------------------------ 0.3.1: text presets, XP per hour, colours
+-- pure: 12345 -> "12.3k", 1234567 -> "1.23M"
+function ns.ShortNum(v)
+    v = tonumber(v) or 0
+    if v >= 1e6 then return (string.format("%.2fM", v / 1e6):gsub("%.?0+M$", "M")) end
+    if v >= 1e4 then return string.format("%.1fk", v / 1e3) end
+    return tostring(math.floor(v + 0.5))
+end
+-- pure: seconds -> "1h 05m", "12m", "45s"; nil -> "?"
+function ns.Duration(sec)
+    if not sec or sec ~= sec or sec == math.huge or sec < 0 then return "?" end
+    sec = math.floor(sec + 0.5)
+    if sec >= 3600 then return string.format("%dh %02dm", math.floor(sec / 3600), math.floor(sec % 3600 / 60)) end
+    if sec >= 60 then return string.format("%dm", math.floor(sec / 60)) end
+    return sec .. "s"
+end
+
+ns.XP_PRESETS = {
+    { key = "PCT",     label = "Percent",                         text = "{pct}" },
+    { key = "VALUES",  label = "Values (12.3k / 40k · 31%)",       text = "{cur} / {max} · {pct}" },
+    { key = "LEFT",    label = "To the next level",                text = "{pct} · {left} to level {next}" },
+    { key = "RESTED",  label = "Rested",                           text = "{pct} · rested {restedPct}" },
+    { key = "RATE",    label = "XP per hour and time to level",    text = "{pct} · {rate}/h · level in {ttl}" },
+    { key = "FULL",    label = "Everything",                       text = "{cur} / {max} · {pct} · {left} left · rested {restedPct} · {rate}/h · {ttl}" },
+    { key = "CUSTOM",  label = "My own text (below)",              text = nil },
+}
+function ns.XPPresetText(key, custom)
+    for _, pr in ipairs(ns.XP_PRESETS) do if pr.key == key then return pr.text or custom or "{pct}" end end
+    return "{pct}"
+end
+
+-- pure: fills a template. d = { cur, max, rested, level, rate (xp per hour or nil) }
+function ns.XPFormat(template, d)
+    local cur, max = d.cur or 0, math.max(1, d.max or 1)
+    local left = math.max(0, max - cur)
+    local rate = d.rate
+    local t = {
+        pct = string.format("%.1f%%", cur / max * 100),
+        cur = ns.ShortNum(cur), max = ns.ShortNum(max), left = ns.ShortNum(left),
+        rested = ns.ShortNum(d.rested or 0),
+        restedPct = string.format("%d%%", math.floor((d.rested or 0) / max * 100 + 0.5)),
+        level = tostring(d.level or "?"), next = tostring((d.level or 0) + 1),
+        rate = (rate and rate > 0) and ns.ShortNum(rate) or "-",
+        ttl = (rate and rate > 0) and ns.Duration(left / rate * 3600) or "?",
+    }
+    return ((template or "{pct}"):gsub("{(%w+)}", function(k) return t[k] or ("{" .. k .. "}") end))
+end
+
+-- pure: the bar's colour. how = FIXED | RESTED | PROGRESS
+function ns.XPColour(how, frac, rested)
+    if how == "RESTED" and (rested or 0) > 0 then return 0.25, 0.55, 1 end
+    if how == "PROGRESS" then
+        frac = math.max(0, math.min(1, frac or 0))
+        if frac < 0.5 then return 0.9, 0.25 + frac * 1.1, 0.2 end         -- red -> yellow
+        return 0.9 - (frac - 0.5) * 1.2, 0.8, 0.2 + (frac - 0.5) * 0.3     -- yellow -> green
+    end
+    return 0.58, 0.40, 0.92
+end
+
+-- XP gained this session (level-ups included) -> XP per hour
+local rate = { start = nil, gained = 0, lastXP = nil, lastMax = nil, lastLevel = nil }
+-- pure: XP gained between two readings (a level-up in between: the rest of the old level + the new XP)
+function ns.XPGain(oldXP, oldMax, oldLevel, newXP, newLevel)
+    if not oldXP or not newXP then return 0 end
+    if newLevel and oldLevel and newLevel > oldLevel then return math.max(0, (oldMax or 0) - oldXP) + newXP end
+    return math.max(0, newXP - oldXP)
+end
+local function Track(xp, xpMax, level)
+    if not xp then return end
+    if rate.lastXP then
+        local g = ns.XPGain(rate.lastXP, rate.lastMax, rate.lastLevel, xp, level)
+        if g > 0 then rate.start = rate.start or rate.firstSeen; rate.gained = rate.gained + g end
+    else rate.firstSeen = GetTime() end
+    rate.lastXP, rate.lastMax, rate.lastLevel = xp, xpMax, level
+end
+local function PerHour()
+    if not rate.start or rate.gained <= 0 then return nil end
+    local el = GetTime() - rate.start
+    if el < 60 then return nil end                     -- not enough to say
+    return rate.gained / el * 3600
+end
+ns.XPPerHour = PerHour
+function ns.ResetXPRate() rate.start, rate.gained = nil, 0; rate.firstSeen = GetTime() end
+
 local function Update()
     if not bar then return end
     local p = P()
@@ -53,8 +139,11 @@ local function Update()
     bar.rested:SetMinMaxValues(0, max); bar.rested:SetValue(math.min(max, val + (rested or 0)))
     bar.rested:SetShown(mode == "xp" and (rested or 0) > 0)
     if mode == "xp" then
-        bar.fill:SetStatusBarColor(0.58, 0.40, 0.92)
-        bar.text:SetText(string.format("%d%%", math.floor(val / max * 100)))
+        Track(val, max, UnitLevel("player"))
+        bar.fill:SetStatusBarColor(ns.XPColour(p.xpColour or "RESTED", val / max, rested))
+        -- bar.text:SetText(string.format("%d%%", math.floor(val / max * 100)))   -- 0.3.0
+        bar.text:SetText(ns.XPFormat(ns.XPPresetText(p.xpText or "PCT", p.xpCustom),
+            { cur = val, max = max, rested = rested, level = UnitLevel("player"), rate = PerHour() }))
     else
         local c = FACTION_BAR_COLORS and FACTION_BAR_COLORS[standing or 4] or { r = 0.3, g = 0.75, b = 0.35 }
         bar.fill:SetStatusBarColor(c.r, c.g, c.b)
@@ -97,7 +186,12 @@ ns.Module("xpbar", function()
             GameTooltip:AddLine("Experience", 1, 0.54, 0.24)
             GameTooltip:AddDoubleLine("Current", string.format("%d / %d (%d%%)", self.val, self.max, math.floor(self.val / self.max * 100)), 0.8, 0.8, 0.8)
             GameTooltip:AddDoubleLine("To level", tostring(self.max - self.val), 0.8, 0.8, 0.8)
-            if (self.restedV or 0) > 0 then GameTooltip:AddDoubleLine("Rested", tostring(self.restedV), 0.45, 0.6, 1) end
+            if (self.restedV or 0) > 0 then GameTooltip:AddDoubleLine("Rested", string.format("%d (%d%% of the level)", self.restedV, math.floor(self.restedV / self.max * 100 + 0.5)), 0.45, 0.6, 1) end
+            local r = PerHour()
+            GameTooltip:AddDoubleLine("This session", ns.ShortNum(rate.gained) .. " XP", 0.8, 0.8, 0.8)
+            GameTooltip:AddDoubleLine("Per hour", r and ns.ShortNum(r) or "after a minute of play", 0.8, 0.8, 0.8)
+            if r then GameTooltip:AddDoubleLine("Next level in", ns.Duration((self.max - self.val) / r * 3600), 0.8, 0.8, 0.8) end
+            GameTooltip:AddLine(" "); GameTooltip:AddLine("Right-click: start the per-hour count again", 0.5, 0.52, 0.56)
         else
             GameTooltip:AddLine("Reputation", 1, 0.54, 0.24)
             GameTooltip:AddDoubleLine("Current", string.format("%d / %d", self.val, self.max), 0.8, 0.8, 0.8)
@@ -105,6 +199,9 @@ ns.Module("xpbar", function()
         GameTooltip:Show()
     end)
     bar:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    bar:SetScript("OnMouseUp", function(_, button) if button == "RightButton" then ns.ResetXPRate(); Update(); ns.Print("XP per hour: counting again.") end end)
+    -- the per-hour figure and the time to level move with time, not only with XP
+    if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(5, function() if bar:IsShown() and bar.mode == "xp" then Update() end end) end
     Place(); Update()
     for _, e in ipairs({ "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP", "UPDATE_EXHAUSTION", "UPDATE_FACTION", "PLAYER_ENTERING_WORLD" }) do
         ns.On(e, Update)

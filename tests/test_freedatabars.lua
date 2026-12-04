@@ -80,3 +80,32 @@ local nOn = 0; for _, v in pairs(ns.P().blocks) do if v then nOn = nOn + 1 end e
 eq("blocks fit", nOn, 7)
 eq("menu first", ns.P().order[1], "menu")
 io.write(string.format("0.3b: %d passed, %d failed\n", pass, fail))
+
+-- 0.3.1: XP bar presets
+do
+    local pass, fail = 0, 0
+    local function eq(n, g, w) if g == w then pass = pass + 1 else fail = fail + 1; io.write("FAIL " .. n .. "\n   got:  " .. tostring(g) .. "\n   want: " .. tostring(w) .. "\n") end end
+    local ns = NS
+    eq("short 12345", ns.ShortNum(12345), "12.3k")
+    eq("short 999", ns.ShortNum(999), "999")
+    eq("short 1.5M", ns.ShortNum(1500000), "1.5M")
+    eq("duration", ns.Duration(3900), "1h 05m")
+    eq("duration min", ns.Duration(720), "12m")
+    eq("duration none", ns.Duration(nil), "?")
+    local d = { cur = 12000, max = 40000, rested = 8000, level = 30, rate = 24000 }
+    eq("pct", ns.XPFormat("{pct}", d), "30.0%")
+    eq("values", ns.XPFormat(ns.XPPresetText("VALUES"), d), "12.0k / 40.0k · 30.0%")
+    eq("left", ns.XPFormat(ns.XPPresetText("LEFT"), d), "30.0% · 28.0k to level 31")
+    eq("rested", ns.XPFormat(ns.XPPresetText("RESTED"), d), "30.0% · rested 20%")
+    eq("rate", ns.XPFormat(ns.XPPresetText("RATE"), d), "30.0% · 24.0k/h · level in 1h 10m")
+    eq("no rate yet", ns.XPFormat("{rate}/h {ttl}", { cur = 1, max = 2 }), "-/h ?")
+    eq("custom", ns.XPFormat(ns.XPPresetText("CUSTOM", "{level}:{left}"), d), "30:28.0k")
+    eq("unknown token kept", ns.XPFormat("{zz}", d), "{zz}")
+    eq("gain same level", ns.XPGain(100, 1000, 10, 250, 10), 150)
+    eq("gain level up", ns.XPGain(900, 1000, 10, 50, 11), 150)
+    local r = ns.XPColour("RESTED", 0.3, 100); eq("rested blue", r, 0.25)
+    r = ns.XPColour("RESTED", 0.3, 0); eq("not rested purple", r, 0.58)
+    local _, g = ns.XPColour("PROGRESS", 1, 0); eq("progress end green", g, 0.8)
+    eq("old profile gets xpText", ns.Prepare({}).xpText, "FULL")
+    io.write(string.format("0.3.1 xp: %d passed, %d failed\n", pass, fail))
+end

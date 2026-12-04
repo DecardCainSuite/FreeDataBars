@@ -15,10 +15,15 @@ ns.NATIVES = {
 local hooked = setmetatable({}, { __mode = "k" })
 local hiddenNow = setmetatable({}, { __mode = "k" })
 
--- mouse on / off for a frame and everything inside it (bag slots sit a few levels down; a protected part is left alone)
+-- mouse on / off for a frame and everything inside it (bag slots sit a few levels down).
+-- 0.3.1: protected parts too, out of combat only (allowed then). In 0.3.0 they were left alone: the hidden bag bar's
+-- slots, invisible but still catching the mouse, could sit over the micro menu shown by the Menu block (Shop,
+-- Legacy... could not be clicked).
 local function Mouse(f, on, depth)
     depth = depth or 0
-    if f.EnableMouse and not (f.IsForbidden and f:IsForbidden()) and not (depth > 0 and f.IsProtected and f:IsProtected()) then
+    if f.IsForbidden and f:IsForbidden() then return end
+    local protected = depth > 0 and f.IsProtected and f:IsProtected()
+    if f.EnableMouse and not (protected and InCombatLockdown()) then
         pcall(f.EnableMouse, f, on)
     end
     if depth < 4 and f.GetChildren then
@@ -116,12 +121,47 @@ local function PeekMenu(owner)
         f:ClearAllPoints()
         f:SetPoint(top and "TOP" or "BOTTOM", owner, top and "BOTTOM" or "TOP", 0, top and -4 or 4)
         f:SetFrameStrata("DIALOG")
+        if f.Raise then f:Raise() end
     end)
     ns.ApplyNatives(true)      -- the bag bar: hidden again, mouse off, wherever it went
+    -- 0.3.1: every menu button clickable (some are protected; out of combat that is allowed), above anything else
+    local seen = {}
+    local function Up(b)
+        if not b or seen[b] or (b.IsForbidden and b:IsForbidden()) then return end
+        seen[b] = true
+        pcall(b.EnableMouse, b, true)
+        if b.SetFrameStrata then pcall(b.SetFrameStrata, b, "DIALOG") end
+    end
+    for _, it in ipairs(ns.MenuItems()) do Up(it.button) end
+    -- buttons this client adds to its menu (Legacy...): every button of the menu frames
+    for _, n in ipairs(ns.NATIVES.hideMicro) do
+        local m = _G[n]
+        if type(m) == "table" and m.GetChildren then
+            for _, c in ipairs({ m:GetChildren() }) do
+                if c.IsObjectType and c:IsObjectType("Button") then Up(c) end
+                if c.GetChildren then for _, cc in ipairs({ c:GetChildren() }) do if cc.IsObjectType and cc:IsObjectType("Button") then Up(cc) end end end
+            end
+        end
+    end
     peekFrame, peekOwner, peekAway = f, owner, 0
     watcher:Show()
 end
 ns.PeekMenu = PeekMenu
+
+-- 0.3.1: /fdb menu - what the game says about each micro button, and what is under the mouse
+function ns.MenuReport()
+    local function name(fr) return fr and (fr.GetName and fr:GetName()) or tostring(fr) end
+    for _, row in ipairs(MENU) do
+        local b = MicroButton(row)
+        if b then
+            ns.Print(string.format("%s: shown %s, enabled %s, mouse %s, %s %d, protected %s", row[1], tostring(b:IsShown()),
+                tostring(b.IsEnabled and b:IsEnabled()), tostring(b.IsMouseEnabled and b:IsMouseEnabled()),
+                b:GetFrameStrata(), b:GetFrameLevel(), tostring(b:IsProtected())))
+        end
+    end
+    local foci = GetMouseFoci and GetMouseFoci() or { GetMouseFocus and GetMouseFocus() }
+    for _, fr in ipairs(foci or {}) do ns.Print("under the mouse: " .. tostring(name(fr))) end
+end
 ns.On("PLAYER_REGEN_DISABLED", function() if peekFrame then EndPeek() end end)
 
 ns.BLOCKS.menu = {

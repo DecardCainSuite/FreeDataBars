@@ -27,4 +27,8 @@ ns.DEFAULTS = {
     xpBar = true,
     xpPos = { point = "TOP", x = 0, y = -4 },
     xpWidth = 580, xpHeight = 16,
+    -- 0.3.1: text and colour of the XP bar
+    xpText = "FULL",           -- PCT | VALUES | LEFT | RESTED | RATE | FULL | CUSTOM
+    xpCustom = "{pct} · {left} left · {rate}/h",
+    xpColour = "RESTED",       -- FIXED (purple) | RESTED (blue while rested XP is left) | PROGRESS (red -> green)
 }

@@ -1,3 +1,11 @@
+## Free Data Bars 0.3.1
+
+- **XP bar text presets**: percent, values, to the next level, rested, XP per hour and time to level, everything, or your own text with {tokens} (Game › XP bar).
+- **XP per hour** on the bar and in its tooltip (XP of the session, level-ups included); right-click the bar to count again.
+- XP bar colour: purple, blue while you have rested XP, or red to green with your progress.
+- Fix: the Menu block's micro menu could not be clicked on some buttons (Shop, Legacy...): the hidden bag bar, invisible, still caught the mouse over them. `/fdb menu` prints what the game says about each button.
+- The Bags block opens Free Bags directly (it could open and close in the same click).
+
 ## Free Data Bars 0.3.0
 
 - **Options window**: a side list (blocks, place and size, plugins, game bars, XP bar, profiles), one column, every control aligned.

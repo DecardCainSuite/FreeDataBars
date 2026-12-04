@@ -135,7 +135,12 @@ B.bags = {
         return col .. free .. "|r" .. DIM .. "/" .. total .. " bags|r"
     end,
     tooltip = function(tt) local f, t = BagSpace(); tt:AddLine("Bags", 1, 0.54, 0.24); tt:AddDoubleLine("Free slots", f .. " / " .. t, 0.8, 0.8, 0.8); tt:AddLine("Click: bags", 0.5, 0.52, 0.56) end,
-    click = function() if ToggleAllBags then ToggleAllBags() end end,
+    -- 0.3.1: Free Bags opened directly when it handles the bags (through the game's ToggleAllBags it could open and
+    -- close in the same click: nothing showed)
+    click = function()
+        if FreeBagsAPI and FreeBagsAPI.Toggle and FreeBagsAPI.Toggle() then return end
+        if ToggleAllBags then ToggleAllBags() end
+    end,
 }
 
 -- ammo (slot 0) and soul shards

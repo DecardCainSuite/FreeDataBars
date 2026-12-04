@@ -54,6 +54,17 @@ local function Build()
     c:Switch("Thin XP bar (reputation at the top level)", Get("xpBar"), Set("xpBar"))
     c:Slider("Width", Get("xpWidth"), Int("xpWidth"), { lo = 200, hi = 1000, step = 10, min = 100, max = 3000 })
     c:Slider("Height", Get("xpHeight"), Int("xpHeight"), { lo = 6, hi = 30, step = 1, min = 2, max = 60 })
+    c:Section("Text")
+    c:Dropdown("Shows", function()
+        local out = {}
+        for _, pr in ipairs(ns.XP_PRESETS) do out[#out + 1] = { key = pr.key, label = pr.label } end
+        return out
+    end, Get("xpText"), Set("xpText"))
+    c:Input("My own text", Get("xpCustom"), function(v) P().xpCustom = v; ns.Changed() end)
+    c:Hint("{pct} percent · {cur} / {max} XP · {left} to level · {level} {next} · {rested} {restedPct} rested · {rate} XP per hour · {ttl} time to level. Used when \"Shows\" is \"My own text\".", true)
+    c:Section("Colour")
+    c:Choice("Colour", { { "FIXED", "Purple" }, { "RESTED", "Blue when rested" }, { "PROGRESS", "Red to green" } }, Get("xpColour"), Set("xpColour"))
+    c:Hint("XP per hour counts from your first XP of the session (shown after a minute). Right-click the bar to start it again.", true)
 
     -- LibDataBroker plugins: one switch per plugin found (24 at most)
     c = kit:Column(pages.ldb)
