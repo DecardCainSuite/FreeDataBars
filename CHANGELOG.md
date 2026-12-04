@@ -1,3 +1,7 @@
+## Free Data Bars 0.3.2
+
+- **Unlock all**: this addon's move mode now also opens and closes with Free Hub's "Unlock all frames" button (or /free unlock, /free lock); its own unlock stays as before.
+
 ## Free Data Bars 0.3.1
 
 - **Blocks page**: one row per block in the bar's order, with its icon, on / off, arrows to move it, and **what a click on it opens** (its usual window, nothing, bags, character, spellbook, talents, quest log, map, guild, Free Guild, friends, group finder, collections, achievements, shop, game menu, the game's menu buttons, stopwatch, Free Hub, reload).

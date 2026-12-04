@@ -294,3 +294,8 @@ ns.Module("bar", function()
         LDB.RegisterCallback(ns, "LibDataBroker_AttributeChanged", function() dirty = true end)
     end
 end)
+
+-- LibFreeLayout 3: this addon's move mode joins the global unlock (Free Hub › Unlock all, /fhub unlock)
+function ns.IsUnlocked() return unlocked end
+do local LFL = LibStub and LibStub("LibFreeLayout-1.0", true)
+    if LFL and LFL.RegisterUnlock then LFL:RegisterUnlock("FreeDataBars", function(on) if (unlocked and true or false) ~= (on and true or false) then ns.ToggleUnlock() end end, function() return unlocked end) end end
