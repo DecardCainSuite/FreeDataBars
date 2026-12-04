@@ -337,7 +337,12 @@ ns.Module("blocks", function()
     session.start, session.money = time(), GetMoney()
     local db = ns.GetDB()
     db.account.gold = db.account.gold or {}
-    local function Save() db.account.gold[UnitName("player") or "?"] = GetMoney() end
+    -- 05/12: kept under the full name ("Decard Exe"): the first name alone mixed two characters' gold
+    local LFP = LibStub and LibStub("LibFreeProfiles-1.0", true)
+    local first = UnitName("player") or "?"
+    local me = (LFP and LFP.FullName and LFP.FullName()) or first
+    if me ~= first then db.account.gold[first] = nil end
+    local function Save() db.account.gold[me] = GetMoney() end
     Save()
     ns.On("PLAYER_MONEY", Save)
 end)
