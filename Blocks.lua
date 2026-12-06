@@ -55,8 +55,9 @@ B.gold = {
             for i = 1, math.min(#list, 10) do tt:AddDoubleLine(list[i][1], ns.Money(list[i][2]), 0.7, 0.71, 0.75) end
             tt:AddDoubleLine("All characters", ns.Money(total), 1, 1, 1)
         end
-        if session.money then
-            local d = GetMoney() - session.money
+        local money = GetMoney()
+        if session.money and not ns.IsSecret(money) and not ns.IsSecret(session.money) then
+            local d = money - session.money
             local hours = math.max(60, time() - session.start) / 3600
             tt:AddLine(" ")
             tt:AddDoubleLine("This session", (d >= 0 and "+" or "-") .. ns.Money(d), 0.8, 0.8, 0.8)
