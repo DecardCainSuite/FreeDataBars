@@ -294,7 +294,11 @@ ns.Module("bar", function()
     local LDB = LibStub("LibDataBroker-1.1", true)
     if LDB and LDB.RegisterCallback then
         LDB.RegisterCallback(ns, "LibDataBroker_DataObjectCreated", function() if ns.P().ldb and next(ns.P().ldb) then Rebuild() end end)
-        LDB.RegisterCallback(ns, "LibDataBroker_AttributeChanged", function() dirty = true end)
+        -- Repaint at once only for a plugin shown in the bar and an attribute a block reads; the 1 s tick catches the rest.
+        local SHOWN_ATTR = { text = true, value = true, suffix = true, icon = true, label = true }
+        LDB.RegisterCallback(ns, "LibDataBroker_AttributeChanged", function(_, name, key)
+            if ns.P().ldb and ns.P().ldb[name] and SHOWN_ATTR[key] then dirty = true end
+        end)
     end
 end)
 

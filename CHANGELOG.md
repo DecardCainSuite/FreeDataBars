@@ -1,3 +1,7 @@
+## Free Data Bars 0.3.4
+
+- **Quieter bar**: a data plugin's changes repaint the bar at once only when that plugin is shown in the bar and the value it changed is one the bar reads; other changes wait for the regular refresh.
+
 ## Free Data Bars 0.3.3
 
 - **Micro-menu buttons with "cast on key down"**: the click acts once, on the mouse release.
