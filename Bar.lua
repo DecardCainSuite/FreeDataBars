@@ -278,10 +278,19 @@ ns.Module("bar", function()
         flushQueued = true
         C_Timer.After(0, function() flushQueued = false; if dirty then dirty = false; Refresh() end end)
     end
+    --{ durability can settle a moment after the event (the game reads the items later): one more pass a second later }--
+    local DUR = { UPDATE_INVENTORY_DURABILITY = true, PLAYER_EQUIPMENT_CHANGED = true, UPDATE_INVENTORY_ALERTS = true }
+    local retryQueued = false
+    local function DurabilityRetry()
+        MarkDirty()
+        if retryQueued then return end
+        retryQueued = true
+        C_Timer.After(1, function() retryQueued = false; MarkDirty() end)
+    end
     local seen = {}
     for _, d in pairs(ns.BLOCKS) do
         for _, e in ipairs(d.events or {}) do
-            if not seen[e] then seen[e] = true; ns.On(e, MarkDirty) end
+            if not seen[e] then seen[e] = true; ns.On(e, DUR[e] and DurabilityRetry or MarkDirty) end
         end
     end
     ns.On("PLAYER_REGEN_ENABLED", function()

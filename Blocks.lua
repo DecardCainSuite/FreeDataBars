@@ -98,7 +98,7 @@ function ns.RepairTotal(costs)
 end
 B.durability = {
     label = "Durability",
-    events = { "UPDATE_INVENTORY_DURABILITY", "PLAYER_EQUIPMENT_CHANGED" },
+    events = { "UPDATE_INVENTORY_DURABILITY", "PLAYER_EQUIPMENT_CHANGED", "UPDATE_INVENTORY_ALERTS" },
     text = function() local low = Durability(); return ns.PctColour(low) .. math.floor(low) .. "%|r " .. DIM .. "dur|r" end,
     tooltip = function(tt)
         tt:AddLine("Durability", 1, 0.54, 0.24)
@@ -251,7 +251,7 @@ B.friends = {
         tt:AddLine("Friends", 1, 0.54, 0.24)
         if C_FriendList then
             for i = 1, (C_FriendList.GetNumFriends() or 0) do
-                local f = C_FriendList.GetFriendInfoByIndex(i)
+                local okF, f = pcall(C_FriendList.GetFriendInfoByIndex, i); if not okF then f = nil end
                 if f and f.connected and not Secret(f.name) then tt:AddDoubleLine(f.name .. " " .. DIM .. (f.level or "") .. "|r", f.area or "", 1, 1, 1, 0.6, 0.62, 0.66) end
             end
         end
