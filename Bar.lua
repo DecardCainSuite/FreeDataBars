@@ -270,23 +270,27 @@ ns.Module("bar", function()
     bar:SetScript("OnSizeChanged", function() Refresh() end)
 
     -- events: refresh on the next frame
+    -- a burst of events makes one repaint, on the next frame; no per-frame OnUpdate runs while the bar idles
+    local flushQueued = false
+    local function MarkDirty()
+        dirty = true
+        if flushQueued then return end
+        flushQueued = true
+        C_Timer.After(0, function() flushQueued = false; if dirty then dirty = false; Refresh() end end)
+    end
     local seen = {}
     for _, d in pairs(ns.BLOCKS) do
         for _, e in ipairs(d.events or {}) do
-            if not seen[e] then seen[e] = true; ns.On(e, function() dirty = true end) end
+            if not seen[e] then seen[e] = true; ns.On(e, MarkDirty) end
         end
     end
     ns.On("PLAYER_REGEN_ENABLED", function()
         if placePending then Place() end
-        if secPending or layoutPending then dirty = true end
+        if secPending or layoutPending then MarkDirty() end
     end)
-    local acc, fast = 0, 0
-    bar:SetScript("OnUpdate", function(_, el)
-        acc, fast = acc + el, fast + el
-        if dirty then dirty = false; Refresh() return end
-        if acc >= 1 then acc, fast = 0, 0; Refresh()
-        elseif fast >= 0.5 and ns.P().coords and ns.P().blocks.location then fast = 0; Refresh() end
-    end)
+    -- regular refresh: 1 s for every block, 0.5 s more only when the coordinates block is on
+    C_Timer.NewTicker(1, function() Refresh() end)
+    C_Timer.NewTicker(0.5, function() if ns.P().coords and ns.P().blocks.location then Refresh() end end)
     if C_GuildInfo and C_GuildInfo.GuildRoster then pcall(C_GuildInfo.GuildRoster) end
     Rebuild()
     ns.OnSetting(Rebuild)
@@ -297,7 +301,7 @@ ns.Module("bar", function()
         -- Repaint at once only for a plugin shown in the bar and an attribute a block reads; the 1 s tick catches the rest.
         local SHOWN_ATTR = { text = true, value = true, suffix = true, icon = true, label = true }
         LDB.RegisterCallback(ns, "LibDataBroker_AttributeChanged", function(_, name, key)
-            if ns.P().ldb and ns.P().ldb[name] and SHOWN_ATTR[key] then dirty = true end
+            if ns.P().ldb and ns.P().ldb[name] and SHOWN_ATTR[key] then MarkDirty() end
         end)
     end
 end)

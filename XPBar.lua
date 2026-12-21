@@ -204,7 +204,8 @@ ns.Module("xpbar", function()
     if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(5, function() if bar:IsShown() and bar.mode == "xp" then Update() end end) end
     Place(); Update()
     for _, e in ipairs({ "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP", "UPDATE_EXHAUSTION", "UPDATE_FACTION", "PLAYER_ENTERING_WORLD" }) do
-        ns.On(e, Update)
+        -- on a level up the game can still hold the old XP values for this frame: read them on the next one
+        if e == "PLAYER_LEVEL_UP" then ns.On(e, function() C_Timer.After(0, Update) end) else ns.On(e, Update) end
     end
     ns.OnSetting(function() Place(); Update() end)
 end)

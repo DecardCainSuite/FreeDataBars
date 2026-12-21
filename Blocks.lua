@@ -129,7 +129,8 @@ local function BagSpace()
 end
 B.bags = {
     label = "Bags",
-    events = { "BAG_UPDATE" },
+    -- BAG_UPDATE_DELAYED: once per burst of bag changes, not once per bag
+    events = { "BAG_UPDATE_DELAYED" },
     text = function()
         local free, total = BagSpace()
         local col = (free <= 2 and BAD) or (free <= 6 and MID) or "|cffeeeff3"
@@ -148,7 +149,7 @@ B.bags = {
 local SHARD = 6265
 B.ammo = {
     label = "Ammo",
-    events = { "UNIT_INVENTORY_CHANGED", "BAG_UPDATE" },
+    events = { "UNIT_INVENTORY_CHANGED", "BAG_UPDATE_DELAYED" },
     text = function()
         local id = GetInventoryItemID and GetInventoryItemID("player", 0)
         if id then
