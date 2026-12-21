@@ -1,3 +1,7 @@
+## Free Data Bars 0.4.0
+
+- **Lighter bar**: the bar repaints on game events and timers instead of every frame.
+
 ## Free Data Bars 0.3.4
 
 - **Quieter bar**: a data plugin's changes repaint the bar at once only when that plugin is shown in the bar and the value it changed is one the bar reads; other changes wait for the regular refresh.
