@@ -22,7 +22,7 @@ local hiddenNow = setmetatable({}, { __mode = "k" })
 local function Mouse(f, on, depth)
     depth = depth or 0
     if f.IsForbidden and f:IsForbidden() then return end
-    local protected = depth > 0 and f.IsProtected and f:IsProtected()
+    local protected = f.IsProtected and f:IsProtected()   --{ the top frame too: only protected frames wait for the end of a fight }--
     if f.EnableMouse and not (protected and InCombatLockdown()) then
         pcall(f.EnableMouse, f, on)
     end
@@ -35,7 +35,7 @@ local function Hide(f)
     if not f or (f.IsForbidden and f:IsForbidden()) then return end
     hiddenNow[f] = true
     f:SetAlpha(0)
-    if not InCombatLockdown() then Mouse(f, false) end
+    Mouse(f, false)   --{ unprotected frames lose the mouse at once, even in combat (06/12 audit); protected ones are skipped in combat by Mouse }--
     if not hooked[f] then
         hooked[f] = true
         hooksecurefunc(f, "SetAlpha", function(self, a) if hiddenNow[self] and a ~= 0 then self:SetAlpha(0) end end)

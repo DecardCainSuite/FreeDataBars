@@ -1,3 +1,7 @@
+## Unreleased
+
+- **Audit fixes**: hidden Blizzard frames lose the mouse at once, even in combat, when they are not protected; durability reacts to the alert event and once more a second later; a friend that cannot be read is skipped instead of raising an error.
+
 ## Free Data Bars 0.4.0
 
 - **Lighter bar**: the bar repaints on game events and timers instead of every frame.
