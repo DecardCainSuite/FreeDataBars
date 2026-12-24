@@ -10,11 +10,13 @@
 
 ## Gallery (title — description)
 
-1. `images/fdb_1.png` — **Free Data Bars** — One thin bar with what you keep checking, at the bottom or top of the screen, or anywhere.
+1. `images/fdb_1.png` — **Free Data Bars** — One thin bar with what you keep checking, at any edge of the screen or anywhere on it.
 2. `images/fdb_2.png` — **Hover for details** — Every block has a tooltip; most open the matching window on click.
-3. `images/fdb_3.png` — **Your bar, your way** — Pick the blocks, the place, the width, the height, the font size and the background.
+3. `images/fdb_3.png` — **XP bar included** — A thin XP bar with the rested part, XP per hour and the time to the next level.
+4. `images/fdb_4.png` — **Text, icons or a side bar** — On the left or right edge, the bar becomes a column of icons with their short value.
+5. `images/fdb_5.png` — **Your blocks, your clicks** — Switch each block on or off, move it, and choose what a click on it opens.
 
-The slides have dashed frames waiting for screenshots: see `curseforge/shots/README.md`, then run `python3 curseforge/build_gallery.py` from the repo root.
+The pictures are drawn outside the game by running the addon's own code, with the game's icons and made-up characters: see `curseforge/shots/README.md`.
 
 ---
 
