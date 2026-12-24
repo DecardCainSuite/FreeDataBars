@@ -1,0 +1,27 @@
+[
+ {
+  "file": "images/fdb_1.png",
+  "title": "Free Data Bars",
+  "text": "One thin bar with what you keep checking, at any edge of the screen or anywhere on it."
+ },
+ {
+  "file": "images/fdb_2.png",
+  "title": "Hover for details",
+  "text": "Every block has a tooltip; most open the matching window on click."
+ },
+ {
+  "file": "images/fdb_3.png",
+  "title": "XP bar included",
+  "text": "A thin XP bar with the rested part, XP per hour and the time to the next level."
+ },
+ {
+  "file": "images/fdb_4.png",
+  "title": "Text, icons or a side bar",
+  "text": "On the left or right edge, the bar becomes a column of icons with their short value."
+ },
+ {
+  "file": "images/fdb_5.png",
+  "title": "Your blocks, your clicks",
+  "text": "Switch each block on or off, move it, and choose what a click on it opens."
+ }
+]
