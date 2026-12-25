@@ -62,6 +62,11 @@ function ns.MergeOrder(order, defaults)
     return order
 end
 local function Prepare(p)
+    -- 0.5: the old default colour becomes the new one, once per profile
+    if not p.xpSegmentsSeen then
+        if p.xpColour == "RESTED" then p.xpColour = "SEGMENTS" end
+        p.xpSegmentsSeen = true
+    end
     Fill(p, ns.DEFAULTS)
     if type(p.order) == "table" then ns.MergeOrder(p.order, ns.DEFAULTS.order) end
     return p

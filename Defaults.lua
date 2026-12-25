@@ -34,5 +34,6 @@ ns.DEFAULTS = {
     -- 0.3.1: text and colour of the XP bar
     xpText = "FULL",           -- PCT | VALUES | LEFT | RESTED | RATE | FULL | CUSTOM
     xpCustom = "{pct} · {left} left · {rate}/h",
-    xpColour = "RESTED",       -- FIXED (purple) | RESTED (blue while rested XP is left) | PROGRESS (red -> green)
+    xpQuests = true,           -- 0.5: the XP of the finished quests, as a segment
+    xpColour = "SEGMENTS",     -- 0.5: SEGMENTS (blue, rested purple, quests green) | FIXED (purple) | RESTED (blue while rested XP is left) | PROGRESS (red -> green)
 }

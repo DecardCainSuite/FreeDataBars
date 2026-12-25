@@ -131,9 +131,12 @@ local function Build()
         return out
     end, Get("xpText"), Set("xpText"))
     c:Input("My own text", Get("xpCustom"), function(v) P().xpCustom = v; ns.Changed() end)
-    c:Hint("{pct} percent · {cur} / {max} XP · {left} to level · {level} {next} · {rested} {restedPct} rested · {rate} XP per hour · {ttl} time to level. Used when \"Shows\" is \"My own text\".", true)
+    c:Hint("{pct} percent · {cur} / {max} XP · {left} to level · {level} {next} · {rested} {restedPct} rested · {quests} {questsPct} quests to hand in · {rate} XP per hour · {ttl} time to level. Used when \"Shows\" is \"My own text\".", true)
     c:Section("Colour")
-    c:Choice("Colour", { { "FIXED", "Purple" }, { "RESTED", "Blue when rested" }, { "PROGRESS", "Red to green" } }, Get("xpColour"), Set("xpColour"))
+    c:Switch("Show the XP of finished quests (green)", Get("xpQuests"), Set("xpQuests"))
+    c:Dropdown("Colour", { { key = "SEGMENTS", label = "Segments (earned, rested, quests)" }, { key = "FIXED", label = "Purple" },
+        { key = "RESTED", label = "Blue when rested" }, { key = "PROGRESS", label = "Red to green" } }, Get("xpColour"), Set("xpColour"))
+    c:Hint("Segments: blue = XP earned, purple = rested XP, green = finished quests to hand in.", true)
     c:Hint("XP per hour counts from your first XP of the session (shown after a minute). Right-click the bar to start it again.", true)
 
     -- LibDataBroker plugins: one switch per plugin found (24 at most)

@@ -39,7 +39,7 @@ One thin bar, at the bottom or the top of the screen, as a column of icons on th
 
 ## XP bar
 
-A thin XP bar of its own: percent, values, XP to level, rested XP, **XP per hour and time to level**, or your own text; purple, blue while rested, or red to green.
+A thin XP bar of its own: percent, values, XP to level, rested XP, **XP per hour and time to level**, or your own text. In segments: XP earned, rested XP and the XP of finished quests to hand in, each in its colour; or one colour (purple, blue while rested, red to green).
 
 ## Plugins
 
