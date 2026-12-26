@@ -152,3 +152,36 @@ do
     for _, e in ipairs(FreeDataBarsDB.errors or {}) do io.write("  error: " .. e.where .. ": " .. e.msg .. "\n") end
     io.write(string.format("0.3.1 bar: %d passed, %d failed\n", pass, fail))
 end
+-- 0.5: XP bar segments
+do
+    local pass, fail = 0, 0
+    local function eq(n, g, w) if g == w then pass = pass + 1 else fail = fail + 1; io.write("FAIL " .. n .. "\n   got:  " .. tostring(g) .. "\n   want: " .. tostring(w) .. "\n") end end
+    local ns = NS
+    local r, q, front = ns.XPSegments(171138, 195000, 239748, 12000)
+    eq("rested stops at the end", r, 195000); eq("quest end", q, 183138); eq("shorter one in front", front, true)
+    r, q, front = ns.XPSegments(100, 1000, 50, 300)
+    eq("short rested", r, 150); eq("long quest", q, 400); eq("rested in front", front, false)
+    local d = { cur = 171138, max = 195000, rested = 239748, quests = 12000 }
+    eq("texts", ns.XPFormat("{quests} {questsPct} {restedPct}", d), "12.0k 6% 123%")
+    -- the scan: headers, hidden and unfinished quests, unknown and secret rewards count for nothing
+    local LOG = {
+        { isHeader = true, questID = 0 }, { questID = 11 }, { questID = 12 }, { questID = 13, isHidden = true },
+        { questID = 14 }, { questID = 15 }, { questID = 16 },
+    }
+    local DONE, READY = { [11] = true, [13] = true, [14] = true, [15] = true }, { [16] = true }
+    C_QuestLog = { GetNumQuestLogEntries = function() return #LOG end, GetInfo = function(i) return LOG[i] end,
+        IsComplete = function(id) return DONE[id] or false end, ReadyForTurnIn = function(id) return READY[id] end }
+    GetQuestLogRewardXP = nil
+    eq("no reward function", (ns.ScanQuestXP()), 0)
+    GetQuestLogRewardXP = function(id) if id == 14 then return SECRET elseif id == 15 then return 0 end return id * 100, id * 100 end
+    local xp, n = ns.ScanQuestXP()
+    eq("quest xp", xp, 2700); eq("quest count", n, 2)
+    -- the former default colour moves to the segments once; a later choice stays
+    local p = ns.Prepare({ xpColour = "RESTED" })
+    eq("migrated", p.xpColour, "SEGMENTS")
+    p.xpColour = "RESTED"; eq("kept", ns.Prepare(p).xpColour, "RESTED")
+    eq("other colour kept", ns.Prepare({ xpColour = "PROGRESS" }).xpColour, "PROGRESS")
+    ns.UpdateXPBar()
+    eq("no error", #(FreeDataBarsDB.errors or {}), 0)
+    io.write(string.format("0.5 segments: %d passed, %d failed\n", pass, fail))
+end
