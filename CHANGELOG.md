@@ -3,6 +3,7 @@
 - **XP bar in segments**: blue for the XP you have, purple for how far your rested XP reaches, green for the finished quests you still have to hand in. The tooltip gives each figure in its colour.
 - The green segment can be switched off, and the former colours are still there (Game › XP bar). Bars that used "Blue when rested", the former default, move to the segments once.
 - New text preset "Quests to hand in and rested", and {quests} / {questsPct} for your own text.
+- **Narrower options**: rows, tabs and the side list are tighter, so the options fit in a much smaller Free Hub window.
 
 ## Free Data Bars 0.4.1
 
