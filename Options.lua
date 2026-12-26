@@ -54,6 +54,7 @@ local function Build()
         return out
     end
     local nRows = #ns.DEFAULTS.order
+    if c.Need then c:Need(470, true) end      -- a row: switch, icon, name, arrows, action
     for i = 1, nRows do
         c:Custom(32, function(parent, x, y, w)
             local function key() return Order()[i] end
