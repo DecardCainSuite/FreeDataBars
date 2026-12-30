@@ -2,6 +2,11 @@
 
 Newest first. Each release's notes come from `CHANGELOG.md` at the time it was published.
 
+## Free Data Bars 0.6.0
+
+- **Free UI layout**: a new "Free UI" profile starts with the Free Hub button in the bar.
+- **Drop-down lists in Free Hub**: clicking a line of an open list works again.
+
 ## Free Data Bars 0.5.0
 
 - **XP bar in segments**: blue for the XP you have, purple for how far your rested XP reaches, green for the finished quests you still have to hand in. The tooltip gives each figure in its colour.
