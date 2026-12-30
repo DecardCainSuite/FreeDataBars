@@ -1,6 +1,7 @@
 ## Free Data Bars 0.6.0
 
 - **Free UI layout**: a new "Free UI" profile starts with the Free Hub button in the bar.
+- **Drop-down lists in Free Hub**: clicking a line of an open list works again.
 
 ## Free Data Bars 0.5.0
 
