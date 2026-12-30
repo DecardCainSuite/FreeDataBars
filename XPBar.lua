@@ -283,8 +283,11 @@ if LFL and LFL.RegisterApplier then
     LFL:RegisterApplier(ADDON, function(layout)
         local dt, xp = layout["DB:dt"], layout["DB:xp"]
         if not (dt or xp) then return end
+        local new = ns.profiles and not ns.profiles.store.profiles["Free UI"]
         if ns.profiles then ns.profiles:Set("Free UI", ns.profiles:Current()) end
         local p = P()
+        -- 0.6.0: a new profile starts with the Free Hub button in the bar; a later run keeps the player's choice
+        if new then p.ldb = p.ldb or {}; p.ldb.FreeHub = true end
         if dt then
             p.place = "FREE"
             p.pos = { x = math.floor(dt.rect[1] + 0.5), y = math.floor(dt.rect[2] + 0.5) }

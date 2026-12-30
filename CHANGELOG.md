@@ -1,3 +1,7 @@
+## Free Data Bars 0.6.0
+
+- **Free UI layout**: a new "Free UI" profile starts with the Free Hub button in the bar.
+
 ## Free Data Bars 0.5.0
 
 - **XP bar in segments**: blue for the XP you have, purple for how far your rested XP reaches, green for the finished quests you still have to hand in. The tooltip gives each figure in its colour.
