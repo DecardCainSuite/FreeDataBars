@@ -24,25 +24,52 @@ The pictures are drawn outside the game by running the addon's own code, with th
 
 # Free Data Bars
 
-One thin bar, at the bottom or the top of the screen, as a column of icons on the left or right edge, or anywhere you drag it, with what you keep checking.
+![The bar: durability, bags, gold, fps, latency and clock](https://raw.githubusercontent.com/DecardCainSuite/FreeDataBars/main/curseforge/page/bar.webp)
 
-## Blocks
+A thin bar for the things you check all the time: gold, durability, bag space, ammo, guild and friends online, coordinates, fps, latency and the clock.
 
-- **Gold**: hover for every character's gold and this session's gold per hour.
-- **Durability**: your lowest item, green, yellow or red; every slot on hover.
-- **Bag space**, **ammo** (soul shards for warlocks).
-- **XP** with your rested bonus, or your watched reputation at max level.
-- **Guild online** (who and where on hover) and **friends online**.
-- **Location** with coordinates, **FPS**, **latency**, **clock** (realm time on hover).
-- **Your order, your clicks**: turn blocks on or off, move them up and down, and choose what a click on each one opens (bags, character, spellbook, talents, quests, map, guild, friends, group finder, game menu, reload...).
-- Text, icon and text, or icon and short value.
+## Point at a block for the details
+
+Gold on every character and per hour, who is online in the guild and where they are, which piece of gear is about to break.
+
+![Gold, guild and durability tooltips](https://raw.githubusercontent.com/DecardCainSuite/FreeDataBars/main/curseforge/page/hover.webp)
+
+Turn blocks on and off, change their order, and pick what a click on each one opens: your bags, the map, the talents, the group finder... LibDataBroker plugins from other addons can join the bar too.
 
 ## XP bar
 
-A thin XP bar of its own: percent, values, XP to level, rested XP, **XP per hour and time to level**, or your own text. In segments: XP earned, rested XP and the XP of finished quests to hand in, each in its colour; or one colour (purple, blue while rested, red to green).
+How much is rested, how much you make per hour, and how long until the next level. Quests you have finished but not handed in are counted in green. At the maximum level it shows your reputation instead.
 
-## Plugins
+![XP bar with its tooltip](https://raw.githubusercontent.com/DecardCainSuite/FreeDataBars/main/curseforge/page/xp.webp)
 
-Other addons' LibDataBroker plugins can be added at the end of the bar.
+## Top, bottom or side
 
-Part of the **Free suite**: options open in Free Hub when it is installed.
+Put it where you want, or drag it anywhere. On the left or right edge, it turns into a column of icons.
+
+![The bar as a column](https://raw.githubusercontent.com/DecardCainSuite/FreeDataBars/main/curseforge/page/side.webp)
+
+It takes the place of the game's XP bar, micro menu and bag bar. If you want those back, there is a switch for each in `/fdb`.
+
+## What's new
+
+**0.6.0**
+
+- The Free UI layout starts with the Free Hub button in the bar
+
+**0.5.0**
+
+- XP bar in three colours: what you have, rested, and quests to hand in
+- You can use the quest XP in your own text
+
+---
+
+Found a bug, or something missing? Tell me in the comments or on [GitHub](https://github.com/DecardCainSuite/FreeDataBars/issues).
+
+Most windows on this page are drawn from the addon's own code, with sample data.
+
+
+## Support my work
+
+I make these addons on my own and they are free. If they are useful to you and you want to help, thank you!
+
+[![Ko-fi](https://raw.githubusercontent.com/DecardCainSuite/FreeHub/main/curseforge/page/kofi.png)](https://ko-fi.com/decardcain)[![PayPal](https://raw.githubusercontent.com/DecardCainSuite/FreeHub/main/curseforge/page/paypal.png)](https://paypal.me/flocautank)
